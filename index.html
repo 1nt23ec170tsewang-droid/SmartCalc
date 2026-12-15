@@ -101,11 +101,11 @@ body{
 .mode[aria-selected="true"]{background:var(--ink); border-color:var(--ink); color:var(--shell)}
 
 /* Calculator panel wrapper & left-aligned toolbar */
-.panel-wrap{display:grid; align-content:start; gap:8px; width:fit-content; margin-inline:auto; max-width:100%}
-.device.in-tools .panel-wrap{width:100%; grid-template-rows:auto 1fr; min-height:0}
+.panel-wrap{display:flex; flex-direction:column; gap:8px; width:100%; max-width:420px; margin-inline:auto; flex-shrink:0}
+.device.in-tools .panel-wrap{flex:1 1 0; min-height:0; display:grid; grid-template-rows:auto 1fr}
 .calc-toolbar{
   display:flex; align-items:center; justify-content:flex-start; gap:18px;
-  padding:4px 0 8px; border-bottom:1px solid var(--line);
+  width:100%; padding:4px 0 8px; border-bottom:1px solid var(--line); flex-shrink:0;
 }
 .tool-icon-btn{
   display:inline-flex; align-items:center; justify-content:center;
@@ -116,37 +116,37 @@ body{
 .tool-icon-btn:active{transform:scale(.92)}
 .tool-icon-btn[aria-pressed="true"]{color:green; background:rgba(34,197,94,.12)}
 
-/* Calculator keys - circular buttons with 8px gap on mobile */
+/* Calculator keys - locked 4-column width & fixed circular button size */
 .pad{
-  display:grid; grid-template-columns:repeat(4, auto); grid-auto-rows:auto;
-  gap:6px; padding:4px 0 2px;
-  justify-content:center; align-content:start;
+  width:100%; display:grid; grid-template-columns:repeat(4, 1fr); grid-auto-rows:auto;
+  gap:8px; padding:4px 0 2px;
+  justify-items:center; align-items:center; flex-shrink:0;
 }
 .key{
-  width:clamp(58px, 10.5vh, 84px); aspect-ratio:1/1; height:auto;
+  width:64px; height:64px; aspect-ratio:1/1; flex-shrink:0;
   border:0; border-radius:100%; cursor:pointer;
-  font:400 28px var(--font-num); background-color:rgb(245, 241, 241); color:#1A1A1A;
+  font:400 26px var(--font-num); background-color:rgb(245, 241, 241); color:#1A1A1A;
   transition:0.2s;
   display:flex; align-items:center; justify-content:center; padding:0; min-height:0;
 }
 .key:hover{background-color:rgb(212, 205, 205)}
 .key:active{background-color:rgb(173, 167, 167); transform:scale(.94)}
 /* Function & Operator keys - green text */
-.key.fn{color:green; font-size:22px}
-.key.op{color:green; font-size:26px}
+.key.fn{color:green; font-size:21px}
+.key.op{color:green; font-size:25px}
 .key.op.on{outline:2px solid green; outline-offset:2px}
 /* Equals key - solid green */
-.key.eq{background-color:green; color:white; font-weight:600; font-size:28px}
+.key.eq{background-color:green; color:white; font-weight:600; font-size:26px}
 .key.eq:hover{background-color:#15803D}
 .key.eq:active{background-color:#166534; transform:scale(.94)}
 /* Danger (AC/clear) - red text */
 .key.fn.danger{color:rgb(206, 44, 44); font-weight:700}
 
-/* Two-page collapsible scientific panel (4-column pill grid) */
-.sci-panel{width:100%; padding:4px 0 2px}
+/* Two-page collapsible scientific panel (locked 4-column 100% width pill grid) */
+.sci-panel{width:100%; padding:2px 0; flex-shrink:0}
 .sci-grid{display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; width:100%}
 .sci-key{
-  height:36px; border:0; border-radius:18px; cursor:pointer;
+  height:34px; border:0; border-radius:17px; cursor:pointer;
   background-color:rgb(236, 234, 234); color:#1A1A1A;
   font:500 13px var(--font-ui); transition:0.15s;
   display:flex; align-items:center; justify-content:center; padding:0 4px;
@@ -246,13 +246,14 @@ body{min-height:100dvh}
 .device{
   max-width:none; width:100%;
   min-height:calc(100dvh - 40px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
-  grid-template-rows:auto 1fr auto; align-content:stretch;
+  display:flex; flex-direction:column; gap:10px;
 }
-.device.in-tools{grid-template-rows:auto auto 1fr}
-.lcd{grid-template-rows:auto 1fr auto auto; min-height:150px}
-.lcd-expr{align-self:end}
-#p-calc{align-items:center; justify-items:center}
-#p-calc .key{font-size:clamp(20px,3.2vh,28px)}
+.lcd{
+  flex:1 1 0; min-height:92px;
+  display:flex; flex-direction:column; justify-content:flex-end; gap:2px;
+}
+.lcd-meta{margin-bottom:auto}
+.device.in-tools .lcd{flex:0 0 auto; min-height:110px}
 .stack{align-content:start}
 @media (max-width:600px), (display-mode:standalone), (display-mode:fullscreen){
   html,body{height:100dvh; overflow:hidden}
@@ -262,37 +263,37 @@ body{min-height:100dvh}
     height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
     max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
     overflow:hidden}
-  .lcd{min-height:0; padding:6px 10px 8px}
-  .device.sci-open .lcd{min-height:76px}
-  .device.in-tools .lcd{min-height:104px}
-  .panel-wrap{gap:6px; align-content:end}
-  .device.in-tools .panel-wrap{align-content:stretch}
+  .lcd{flex:1 1 0; min-height:80px; padding:6px 10px 8px}
+  .device.in-tools .lcd{flex:0 0 auto; min-height:104px}
+  .panel-wrap{gap:6px; width:100%; flex-shrink:0}
   .calc-toolbar{padding:2px 0 6px}
   #p-calc{gap:8px; padding-top:2px}
-  #p-calc .key{width:clamp(52px, min(20.5vw, 9.6dvh), 80px); aspect-ratio:1/1; height:auto}
-  #p-calc.sci .key{width:clamp(40px, min(18.5vw, 6.2dvh), 60px); aspect-ratio:1/1; height:auto; font-size:clamp(17px, 2.6vh, 22px)}
+  #p-calc .key{width:58px; height:58px; aspect-ratio:1/1; flex-shrink:0}
   .sci-grid{gap:4px}
-  .sci-key{height:clamp(26px, 4.1dvh, 34px); font-size:12.5px}
+  .sci-key{height:30px; font-size:12.5px}
   .subpage{overflow-y:auto; -webkit-overflow-scrolling:touch; padding-bottom:8px}
 }
 @media (min-width:900px){
   body{padding-block:16px}
   .device, .device.in-tools{
+    display:grid;
     grid-template-columns:minmax(340px,5fr) 6fr;
     grid-template-rows:auto 1fr;
     grid-template-areas:"brand brand" "lcd panel";
     column-gap:28px; row-gap:16px;
     min-height:calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+    height:auto; max-height:none;
   }
   .brand{grid-area:brand}
-  .lcd{grid-area:lcd; padding:16px 20px 20px; min-height:260px}
+  .lcd{grid-area:lcd; padding:16px 20px 20px; min-height:260px; flex:none}
+  .device.in-tools .lcd{min-height:260px}
   .mode{padding:12px 6px; font-size:14px}
   .device > section:not(.lcd){grid-area:panel}
-  .panel-wrap{align-content:center}
-  .device.in-tools .panel-wrap{align-content:start}
-  #p-calc{gap:8px; align-content:center}
-  #p-calc.sci .key{width:clamp(52px, 8.2vh, 66px); aspect-ratio:1/1; height:auto}
-  .sci-key{height:38px; font-size:14px}
+  .panel-wrap{width:100%; max-width:420px; justify-content:center; align-self:center}
+  .device.in-tools .panel-wrap{max-width:none; align-self:stretch; align-content:start}
+  #p-calc{gap:8px}
+  #p-calc .key{width:68px; height:68px; aspect-ratio:1/1; flex-shrink:0}
+  .sci-key{height:36px; font-size:14px}
   .subpage{overflow-y:auto; padding-right:2px}
   .stack{gap:16px}
   input, select{height:52px; font-size:18px}
