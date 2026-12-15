@@ -5,7 +5,7 @@ const ASSETS_TO_CACHE = [
   './manifest.webmanifest',
   './bazaarcalc_logo.svg',
   './icon-192.png',
-  './icon-512.png'
+  './icon-192.png'
 ];
 
 self.addEventListener('install', (event) => {
