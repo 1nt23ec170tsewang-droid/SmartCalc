@@ -410,7 +410,7 @@ body{min-height:100dvh}
     <!-- Calc (Main Page) -->
     <div id="p-calc" class="pad" aria-label="Calculator keys">
       <button class="key fn danger" data-k="AC" aria-label="All clear">AC</button>
-      <button class="key fn" data-k="⌫" aria-label="Backspace">⌫</button>
+      <button class="key fn" data-k="()" aria-label="Parentheses">( )</button>
       <button class="key fn" data-k="%" aria-label="Percent">%</button>
       <button class="key op" data-k="÷" aria-label="Divide">÷</button>
       <button class="key" data-k="7">7</button>
@@ -944,15 +944,17 @@ body{min-height:100dvh}
       return;
     }
 
-    if (k === '(' || k === ')') {
-      if (k === '(') {
+    if (k === '()' || k === '(' || k === ')') {
+      var openCount = (C.buf.match(/\(/g) || []).length;
+      var closeCount = (C.buf.match(/\)/g) || []).length;
+      var canClose = !C.fresh && openCount > closeCount && !C.buf.endsWith('(') && !endsWithOp(C.buf);
+      if (k === '()') {
+        if (canClose) C.buf += ')';
+        else insertPrefix('(', false);
+      } else if (k === '(') {
         insertPrefix('(', false);
-      } else {
-        var openCount = (C.buf.match(/\(/g) || []).length;
-        var closeCount = (C.buf.match(/\)/g) || []).length;
-        if (openCount > closeCount && !C.buf.endsWith('(') && !endsWithOp(C.buf)) {
-          C.buf += ')';
-        }
+      } else if (canClose) {
+        C.buf += ')';
       }
       return;
     }
