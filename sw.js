@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bazaar-calc-v4';
+const CACHE_NAME = 'bazaar-calc-v8';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
