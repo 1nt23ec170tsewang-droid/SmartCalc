@@ -1,10 +1,8 @@
-const CACHE_NAME = 'bazaar-calc-v9';
+const CACHE_NAME = 'smartcalc-v3';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './bazaarcalc_logo.svg',
-  './icon-192.png',
   './icon-192.png'
 ];
 

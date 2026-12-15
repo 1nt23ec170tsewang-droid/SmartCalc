@@ -1,6 +1,6 @@
-# 🧮 Bazaar Calculator
+# 🧮 SmartCalc
 
-A sleek, all-in-one calculator web app designed for everyday bazaar and marketplace needs. Built as a lightweight PWA — works offline, installs on any device, and runs entirely in the browser.
+A sleek, all-in-one calculator web app designed for everyday and scientific calculation needs. Built as a lightweight PWA — works offline, installs on any device, and runs entirely in the browser.
 
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat&logo=css3&logoColor=white)
@@ -82,7 +82,7 @@ Open the app in Chrome/Edge → click the install icon in the address bar → us
 ```
 bazaar-calculator-deploy/
 ├── index.html              # Single-file app (HTML + CSS + JS)
-├── bazaarcalc_logo.svg     # App logo / favicon
+├── icon-192.png            # App icon / favicon
 ├── manifest.webmanifest    # PWA manifest
 ├── sw.js                   # Service worker (offline support)
 └── README.md               # This file
@@ -104,7 +104,7 @@ bazaar-calculator-deploy/
 
 ## 📱 PWA Support
 
-Bazaar Calculator is a **Progressive Web App**:
+SmartCalc is a **Progressive Web App**:
 - ✅ Installable on Android, iOS, Windows, macOS
 - ✅ Works offline after first visit
 - ✅ Standalone display mode (no browser chrome)
@@ -119,5 +119,5 @@ This project is open source. Feel free to use, modify, and distribute.
 ---
 
 <p align="center">
-  Made with ❤️ for the bazaar
+  Made with ❤️ for SmartCalc
 </p>

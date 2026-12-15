@@ -1,6 +1,6 @@
 {
-  "name": "Bazaar Calculator",
-  "short_name": "Bazaar",
+  "name": "SmartCalc",
+  "short_name": "SmartCalc",
   "description": "Calculator with unit, currency, land, container and shop price tools",
   "start_url": "./index.html",
   "scope": "./",
@@ -32,12 +32,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    },
-    {
-      "src": "bazaarcalc_logo.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
     }
   ],
   "display_override": [

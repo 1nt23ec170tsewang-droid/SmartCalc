@@ -6,18 +6,17 @@
 <meta name="theme-color" content="#1F5163">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Bazaar">
+<meta name="apple-mobile-web-app-title" content="SmartCalc">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="icon" type="image/svg+xml" href="icon-192.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">   
 <style>[hidden]{display:none!important}html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;min-height:100vh}</style>
-<title>Bazaar Calculator</title>
+<title>SmartCalc</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&display=swap">
 <style>
 /* Layout: one handheld device. The LCD is the single output for every mode;
-   the panel under the mode keys holds that mode's inputs. */
+   the panel under the mode keys holds that mode 's inputs. */
 :root{
   --ground:#EBEBEB; --shell:#F5F5F5; --shell-hi:rgba(255,255,255,.8); --shell-edge:#D8D8D8;
   --ink:#1A2931; --ink-soft:#506670; --line:#D0D0D0; --field:#FFFFFF; --cell:#E6ECEE;
@@ -66,18 +65,18 @@ body{
   background:var(--shell); border:1px solid var(--shell-edge); border-radius:22px;
   box-shadow:inset 0 1px 0 var(--shell-hi), 0 22px 40px -24px rgba(0,0,0,.18);
 }
-.brand{display:flex; justify-content:space-between; align-items:center; gap:8px}
+.brand{display:flex; justify-content:space-between; align-items:center; gap:8px; flex-shrink:0}
 .brand h1{margin:0; font-size:15px; font-weight:700; letter-spacing:.2em; text-transform:uppercase}
 .brand span{font-size:12px; color:var(--ink-soft)}
-.shortcut-btn{
-  display:inline-flex; align-items:center; justify-content:center; gap:6px;
-  min-width:38px; height:38px; padding:0 10px; border-radius:10px; cursor:pointer;
-  border:1px solid var(--line); background:var(--key); color:var(--ink);
-  font:500 13px var(--font-ui); transition:background .15s ease, transform .1s ease;
+.header-deg{
+  font:700 12px var(--font-num); letter-spacing:.12em; text-transform:uppercase;
+  color:green; padding:4px 9px; border-radius:8px; background:rgba(34,197,94,.12);
 }
-.shortcut-btn:hover{background:var(--key-fn)}
-.shortcut-btn:active{transform:scale(.95)}
-.subpage{display:grid; gap:12px; align-content:start; min-height:0}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .header-deg{color:#4ADE80; background:rgba(74,222,128,.14)}
+}
+:root[data-theme="dark"] .header-deg{color:#4ADE80; background:rgba(74,222,128,.14)}
+.subpage{display:grid; gap:12px; align-content:start; min-height:0; flex:1 1 0; overflow-y:auto; -webkit-overflow-scrolling:touch}
 
 /* LCD - clean flat display */
 .lcd{
@@ -101,12 +100,18 @@ body{
 .mode[aria-selected="true"]{background:var(--ink); border-color:var(--ink); color:var(--shell)}
 
 /* Calculator panel wrapper & left-aligned toolbar */
-.panel-wrap{display:flex; flex-direction:column; gap:8px; width:100%; max-width:420px; margin-inline:auto; flex-shrink:0}
-.device.in-tools .panel-wrap{flex:1 1 0; min-height:0; display:grid; grid-template-rows:auto 1fr}
+.panel-wrap{display:flex; flex-direction:column; gap:6px; width:100%; max-width:420px; margin-inline:auto; flex:1 1 0; min-height:0}
+.device.in-tools .panel-wrap{flex:1 1 0; min-height:0; display:flex; flex-direction:column}
 .calc-toolbar{
-  display:flex; align-items:center; justify-content:flex-start; gap:18px;
-  width:100%; padding:4px 0 8px; border-bottom:1px solid var(--line); flex-shrink:0;
+  display:flex; justify-content:space-between; align-items:center;
+  width:100%; padding:4px 12px 6px; border-bottom:1px solid var(--line); flex-shrink:0;
 }
+.toolbar-left{display:flex; align-items:center; gap:18px}
+.tool-icon-btn.del-btn{font-size:19px; color:green}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .tool-icon-btn.del-btn{color:#4ADE80}
+}
+:root[data-theme="dark"] .tool-icon-btn.del-btn{color:#4ADE80}
 .tool-icon-btn{
   display:inline-flex; align-items:center; justify-content:center;
   width:34px; height:34px; padding:0; border:0; border-radius:8px; cursor:pointer;
@@ -116,27 +121,29 @@ body{
 .tool-icon-btn:active{transform:scale(.92)}
 .tool-icon-btn[aria-pressed="true"]{color:green; background:rgba(34,197,94,.12)}
 
-/* Calculator keys - locked 4-column width & fixed circular button size */
+/* Calculator keys - 5x4 grid fills full lower space and compresses cleanly in sci mode */
 .pad{
-  width:100%; display:grid; grid-template-columns:repeat(4, 1fr); grid-auto-rows:auto;
+  flex:1 1 0; min-height:0; width:100%; container-type:size;
+  display:grid; grid-template-columns:repeat(4, 1fr); grid-template-rows:repeat(5, 1fr);
   gap:8px; padding:4px 0 2px;
-  justify-items:center; align-items:center; flex-shrink:0;
+  justify-items:center; align-items:center;
 }
 .key{
-  width:64px; height:64px; aspect-ratio:1/1; flex-shrink:0;
+  width:min(calc((100cqw - 24px) / 4), calc((100cqh - 38px) / 5));
+  height:min(calc((100cqw - 24px) / 4), calc((100cqh - 38px) / 5));
   border:0; border-radius:100%; cursor:pointer;
-  font:400 26px var(--font-num); background-color:rgb(245, 241, 241); color:#1A1A1A;
+  font:400 clamp(22px, 5.5cqh, 36px) var(--font-num); background-color:rgb(245, 241, 241); color:#1A1A1A;
   transition:0.2s;
   display:flex; align-items:center; justify-content:center; padding:0; min-height:0;
 }
 .key:hover{background-color:rgb(212, 205, 205)}
 .key:active{background-color:rgb(173, 167, 167); transform:scale(.94)}
 /* Function & Operator keys - green text */
-.key.fn{color:green; font-size:21px}
-.key.op{color:green; font-size:25px}
+.key.fn{color:green; font-size:clamp(18px, 4.4cqh, 28px)}
+.key.op{color:green; font-size:clamp(22px, 5.4cqh, 34px)}
 .key.op.on{outline:2px solid green; outline-offset:2px}
 /* Equals key - solid green */
-.key.eq{background-color:green; color:white; font-weight:600; font-size:26px}
+.key.eq{background-color:green; color:white; font-weight:600; font-size:clamp(22px, 5.6cqh, 36px)}
 .key.eq:hover{background-color:#15803D}
 .key.eq:active{background-color:#166534; transform:scale(.94)}
 /* Danger (AC/clear) - red text */
@@ -245,30 +252,29 @@ html{height:100%}
 body{min-height:100dvh}
 .device{
   max-width:none; width:100%;
-  min-height:calc(100dvh - 40px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
-  display:flex; flex-direction:column; gap:10px;
+  height:calc(100dvh - 40px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+  display:flex; flex-direction:column; gap:8px; overflow:hidden;
 }
 .lcd{
-  flex:1 1 0; min-height:92px;
+  flex:0 0 auto; min-height:94px;
   display:flex; flex-direction:column; justify-content:flex-end; gap:2px;
 }
 .lcd-meta{margin-bottom:auto}
-.device.in-tools .lcd{flex:0 0 auto; min-height:110px}
+.device.in-tools .lcd{flex:0 0 auto; min-height:104px}
 .stack{align-content:start}
 @media (max-width:600px), (display-mode:standalone), (display-mode:fullscreen){
   html,body{height:100dvh; overflow:hidden}
   body{background:var(--shell); padding-block:0;
     padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px)}
-  .device{background:none; border:0; box-shadow:none; padding:8px 0; border-radius:0; gap:6px;
+  .device{background:none; border:0; box-shadow:none; padding:8px 0; border-radius:0; gap:4px;
     height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
     max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
     overflow:hidden}
-  .lcd{flex:1 1 0; min-height:80px; padding:6px 10px 8px}
-  .device.in-tools .lcd{flex:0 0 auto; min-height:104px}
-  .panel-wrap{gap:6px; width:100%; flex-shrink:0}
-  .calc-toolbar{padding:2px 0 6px}
-  #p-calc{gap:8px; padding-top:2px}
-  #p-calc .key{width:58px; height:58px; aspect-ratio:1/1; flex-shrink:0}
+  .lcd{flex:0 0 auto; min-height:84px; padding:4px 10px 6px}
+  .device.in-tools .lcd{flex:0 0 auto; min-height:98px}
+  .panel-wrap{gap:6px; width:100%; flex:1 1 0; min-height:0}
+  .calc-toolbar{padding:2px 12px 6px}
+  #p-calc{gap:8px; padding:2px 0}
   .sci-grid{gap:4px}
   .sci-key{height:30px; font-size:12.5px}
   .subpage{overflow-y:auto; -webkit-overflow-scrolling:touch; padding-bottom:8px}
@@ -281,18 +287,22 @@ body{min-height:100dvh}
     grid-template-rows:auto 1fr;
     grid-template-areas:"brand brand" "lcd panel";
     column-gap:28px; row-gap:16px;
-    min-height:calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
-    height:auto; max-height:none;
+    height:calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+    max-height:none;
   }
   .brand{grid-area:brand}
   .lcd{grid-area:lcd; padding:16px 20px 20px; min-height:260px; flex:none}
   .device.in-tools .lcd{min-height:260px}
   .mode{padding:12px 6px; font-size:14px}
   .device > section:not(.lcd){grid-area:panel}
-  .panel-wrap{width:100%; max-width:420px; justify-content:center; align-self:center}
-  .device.in-tools .panel-wrap{max-width:none; align-self:stretch; align-content:start}
+  .panel-wrap{width:100%; max-width:440px; height:100%; min-height:0; justify-self:center; align-self:stretch}
+  .calc-toolbar{padding:4px 14px 8px}
+  .device.in-tools .panel-wrap{max-width:none}
   #p-calc{gap:8px}
-  #p-calc .key{width:68px; height:68px; aspect-ratio:1/1; flex-shrink:0}
+  .key{
+    width:min(calc((100cqw - 24px) / 4), calc((100cqh - 38px) / 5), 92px);
+    height:min(calc((100cqw - 24px) / 4), calc((100cqh - 38px) / 5), 92px);
+  }
   .sci-key{height:36px; font-size:14px}
   .subpage{overflow-y:auto; padding-right:2px}
   .stack{gap:16px}
@@ -306,21 +316,10 @@ body{min-height:100dvh}
 <main class="device">
   <header class="brand">
     <div style="display:flex;align-items:center;gap:10px">
-      <img src="bazaarcalc_logo.svg" alt="" width="32" height="32" style="vertical-align:middle;border-radius:7px">
-      <div>
-        <h1>Bazaar</h1>
-        <span id="brandSub" style="font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft);display:block;line-height:1;margin-top:2px">Calc</span>
-      </div>
+      <img src="icon-192.png" alt="SmartCalc" width="32" height="32" style="display:block;border-radius:7px">
+      <h1 style="line-height:1">SmartCalc</h1>
     </div>
-    <button class="shortcut-btn" id="toolsToggle" type="button" aria-label="Open tools and converters" aria-expanded="false" title="Units, Currency, Land, Container, Shop">
-      <svg id="toolsIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
-        <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
-        <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
-        <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
-      </svg>
-      <span id="toolsLabel" hidden>← Calc</span>
-    </button>
+    <span id="headerDeg" class="header-deg" hidden>DEG</span>
   </header>
 
   <section class="lcd" role="status" aria-live="polite" aria-atomic="true">
@@ -332,31 +331,34 @@ body{min-height:100dvh}
 
   <!-- Keypad & Sub-page Panel -->
   <section id="panel-wrap" class="panel-wrap">
-    <!-- Toolbar directly above keypad, left-aligned with AC / 7 column -->
+    <!-- Toolbar directly above keypad: left icons & right backspace -->
     <div class="calc-toolbar" id="calcToolbar">
-      <button class="tool-icon-btn" id="scale-btn" type="button" aria-label="Toggle Units converter" aria-pressed="false" title="Units converter">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M3 8h18v8H3z"></path>
-          <path d="M7 8v4"></path>
-          <path d="M11 8v3"></path>
-          <path d="M15 8v4"></path>
-          <path d="M19 8v3"></path>
-        </svg>
-      </button>
-      <button class="tool-icon-btn" id="sci-btn" type="button" aria-label="Switch to scientific calculator" aria-pressed="false" title="Scientific mode">
-        <svg id="sciIconOn" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-          <rect x="2" y="2" width="20" height="20" rx="4" stroke-width="1.75"></rect>
-          <text x="12" y="10.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="7.5" font-weight="700" font-family="system-ui,sans-serif">√π</text>
-          <text x="12" y="18.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="7.5" font-weight="700" font-family="system-ui,sans-serif">e=</text>
-        </svg>
-        <svg id="sciIconOff" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true" hidden>
-          <rect x="2" y="2" width="20" height="20" rx="4" stroke-width="1.75"></rect>
-          <text x="7.5" y="10.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.5" font-weight="700" font-family="system-ui,sans-serif">+</text>
-          <text x="16.5" y="10.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="9" font-weight="700" font-family="system-ui,sans-serif">−</text>
-          <text x="7.5" y="18.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.5" font-weight="700" font-family="system-ui,sans-serif">×</text>
-          <text x="16.5" y="18.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.5" font-weight="700" font-family="system-ui,sans-serif">÷</text>
-        </svg>
-      </button>
+      <div class="toolbar-left">
+        <button class="tool-icon-btn" id="scale-btn" type="button" aria-label="Toggle Units converter" aria-pressed="false" title="Units converter">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 8h18v8H3z"></path>
+            <path d="M7 8v4"></path>
+            <path d="M11 8v3"></path>
+            <path d="M15 8v4"></path>
+            <path d="M19 8v3"></path>
+          </svg>
+        </button>
+        <button class="tool-icon-btn" id="sci-btn" type="button" aria-label="Switch to scientific calculator" aria-pressed="false" title="Scientific mode">
+          <svg id="sciIconOn" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="4" stroke-width="1.75"></rect>
+            <text x="12" y="10.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="7.5" font-weight="700" font-family="system-ui,sans-serif">√π</text>
+            <text x="12" y="18.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="7.5" font-weight="700" font-family="system-ui,sans-serif">e=</text>
+          </svg>
+          <svg id="sciIconOff" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true" hidden>
+            <rect x="2" y="2" width="20" height="20" rx="4" stroke-width="1.75"></rect>
+            <text x="7.5" y="10.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.5" font-weight="700" font-family="system-ui,sans-serif">+</text>
+            <text x="16.5" y="10.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="9" font-weight="700" font-family="system-ui,sans-serif">−</text>
+            <text x="7.5" y="18.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.5" font-weight="700" font-family="system-ui,sans-serif">×</text>
+            <text x="16.5" y="18.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.5" font-weight="700" font-family="system-ui,sans-serif">÷</text>
+          </svg>
+        </button>
+      </div>
+      <button class="tool-icon-btn del-btn" id="del-btn" data-k="⌫" type="button" aria-label="Backspace" title="Delete">⌫</button>
     </div>
 
     <!-- Collapsible Two-Page Scientific Panel (hidden by default) -->
@@ -907,7 +909,7 @@ body{min-height:100dvh}
           return;
         }
       }
-      C.buf = C.buf.length > 1 ? C.buf.slice(0, -1) : '0';
+      C.buf = (C.buf.length > 1 && !(C.buf.length === 2 && C.buf.charAt(0) === '-')) ? C.buf.slice(0, -1) : '0';
       if (C.buf === '0') C.fresh = true;
       return;
     }
@@ -1039,7 +1041,7 @@ body{min-height:100dvh}
         if (pStr !== C.buf) sub = '= ' + fmtDisplayExpr(pStr);
       }
     }
-    show('Calc', C.expr, fmtDisplayExpr(C.buf), sub, sciOpen ? (sciDeg ? 'DEG' : 'RAD') : '');
+    show('Calc', C.expr, fmtDisplayExpr(C.buf), sub, '');
   }
 
   /* ---------- Units ---------- */
@@ -1074,7 +1076,7 @@ body{min-height:100dvh}
   var RATES = {};
   CODES.forEach(function (c) { RATES[c] = DEFAULT_RATES[c]; });
   try {
-    var saved = JSON.parse(localStorage.getItem('bazaar.rates') || 'null');
+    var saved = JSON.parse(localStorage.getItem('smartcalc.rates') || localStorage.getItem('bazaar.rates') || 'null');
     if (saved) {
       CODES.forEach(function (c) {
         if (typeof saved[c] === 'number' && saved[c] > 0) {
@@ -1084,7 +1086,7 @@ body{min-height:100dvh}
       });
     }
   } catch (e) {}
-  function saveRates() { try { localStorage.setItem('bazaar.rates', JSON.stringify(RATES)); } catch (e) {} }
+  function saveRates() { try { localStorage.setItem('smartcalc.rates', JSON.stringify(RATES)); } catch (e) {} }
 
   function fetchLiveRates() {
     var statusEl = $('rateStatus');
@@ -1195,6 +1197,11 @@ body{min-height:100dvh}
     document.querySelectorAll('[data-sci="deg"]').forEach(function (b) {
       b.textContent = sciDeg ? 'Deg' : 'Rad';
     });
+    var hd = $('headerDeg');
+    if (hd) {
+      hd.textContent = sciDeg ? 'DEG' : 'RAD';
+      hd.hidden = !(sciOpen && mode === 'calc');
+    }
   }
   function setSciPage(inv) {
     sciInv = !!inv;
@@ -1210,7 +1217,7 @@ body{min-height:100dvh}
     $('sciIconOff').hidden = !sciOpen;
     $('sci-btn').setAttribute('aria-pressed', sciOpen ? 'true' : 'false');
     $('sci-btn').setAttribute('aria-label', sciOpen ? 'Switch to standard calculator' : 'Switch to scientific calculator');
-    if (mode === 'calc') $('brandSub').textContent = sciOpen ? 'Sci Calc' : 'Calc';
+    syncDegBtns();
     update();
   }
   function setMode(m) {
@@ -1220,13 +1227,10 @@ body{min-height:100dvh}
     document.querySelector('.device').classList.toggle('in-tools', inTools);
     $('p-calc').hidden = inTools;
     $('sci-panel').hidden = inTools || !sciOpen;
+    $('del-btn').hidden = inTools;
     $('subpage-tools').hidden = !inTools;
     $('scale-btn').setAttribute('aria-pressed', m === 'units' ? 'true' : 'false');
-    $('brandSub').textContent = inTools ? 'Tools' : (sciOpen ? 'Sci Calc' : 'Calc');
-    $('toolsIcon').hidden = inTools;
-    $('toolsLabel').hidden = !inTools;
-    $('toolsToggle').setAttribute('aria-expanded', inTools ? 'true' : 'false');
-    $('toolsToggle').setAttribute('aria-label', inTools ? 'Back to calculator' : 'Open tools and converters');
+    syncDegBtns();
     TOOLS.forEach(function (x) {
       $('p-' + x).hidden = x !== m;
       var t = document.querySelector('[data-mode="' + x + '"]');
@@ -1250,9 +1254,6 @@ body{min-height:100dvh}
     } else {
       setSci(!sciOpen);
     }
-  });
-  $('toolsToggle').addEventListener('click', function () {
-    setMode(mode === 'calc' ? lastTool : 'calc');
   });
   document.addEventListener('click', function (e) {
     var sb = e.target.closest('[data-sci]');
