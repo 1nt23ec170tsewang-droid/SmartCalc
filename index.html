@@ -27,7 +27,7 @@
   --accent:#22C55E; --accent-shadow:#15803D; --accent-ink:#FFFFFF;
   --danger:#C0392B;
   --font-ui:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --font-num:"system-ui",-apple-system, "Segoe UI",sans-serif;
+  --font-num:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
@@ -80,7 +80,7 @@ body{
 .lcd-meta span{min-width:0; overflow-wrap:anywhere}
 .lcd-meta span:last-child{text-align:right}
 .lcd-expr{min-height:1.4em; font-size:13px; text-align:right; opacity:.70; overflow-wrap:anywhere}
-.lcd-val{font-size:54px; line-height:1.1; font-weight:400; text-align:right; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; color:var(--lcd-ink)}
+.lcd-val{font-size:44px; line-height:1.1; font-weight:400; text-align:right; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; color:var(--lcd-ink)}
 .lcd-sub{min-height:1.4em; font-size:13px; text-align:right; opacity:.65}
 
 /* Mode keys */
@@ -92,7 +92,7 @@ body{
 .mode[aria-selected="true"]{background:var(--ink); border-color:var(--ink); color:var(--shell)}
 
 /* Calculator keys - Samsung-style circular buttons */
-.pad{display:grid; grid-template-columns:repeat(4,1fr); gap:2px; padding: 4px px 2px}
+.pad{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; padding:6px 2px}
 .key{
   aspect-ratio:1/1; height:auto; border:0; border-radius:50%; cursor:pointer;
   font:400 24px var(--font-num); background:#FFFFFF; color:#3D3D3D;
@@ -180,8 +180,8 @@ body{min-height:100dvh}
 }
 .lcd{grid-template-rows:auto 1fr auto auto; min-height:150px}
 .lcd-expr{align-self:end}
-#p-calc{grid-auto-rows:minmax(60px,1fr);gap:8px; align-items:center; justify-items:center}
-#p-calc .key{font-size:clamp(20px,3.2vh,30px); width:min(100%, calc((100vw - 280px)/4)); max-width:90px}
+#p-calc{grid-auto-rows:minmax(60px,1fr); align-items:center; justify-items:center}
+#p-calc .key{font-size:clamp(20px,3.2vh,30px); width:min(100%, calc((100vw - 80px)/4)); max-width:90px}
 .stack{align-content:start}
 @media (max-width:600px), (display-mode:standalone), (display-mode:fullscreen){
   html,body{height:100dvh; overflow:hidden}
