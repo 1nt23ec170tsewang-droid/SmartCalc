@@ -1001,7 +1001,15 @@
 
     .panel-wrap,
     .device.in-tools .panel-wrap {
-      display: contents
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      width: 100%;
+      max-width: none;
+      height: 59%;
+      min-height: 0;
+      margin: 0;
+      flex: 0 0 59%
     }
 
     .brand {
@@ -1021,8 +1029,9 @@
     }
 
     .pad {
-      flex: 0 0 59%;
-      height: 59%;
+      flex: 1 1 0;
+      height: auto;
+      min-height: 0;
       padding: 0
     }
   </style>
@@ -1045,50 +1054,50 @@
       <div class="lcd-sub" id="lcdSub"></div>
     </section>
 
-    <!-- Keypad & Sub-page Panel -->
-    <section id="panel-wrap" class="panel-wrap">
-      <!-- Toolbar directly above keypad: left icons & right backspace -->
-      <div class="calc-toolbar" id="calcToolbar">
-        <div class="toolbar-left">
-          <button class="tool-icon-btn" id="scale-btn" type="button" aria-label="Toggle Units converter"
-            aria-pressed="false" title="Units converter">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M3 8h18v8H3z"></path>
-              <path d="M7 8v4"></path>
-              <path d="M11 8v3"></path>
-              <path d="M15 8v4"></path>
-              <path d="M19 8v3"></path>
-            </svg>
-          </button>
-          <button class="tool-icon-btn" id="sci-btn" type="button" aria-label="Switch to scientific calculator"
-            aria-pressed="false" title="Scientific mode">
-            <svg id="sciIconOn" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              aria-hidden="true">
-              <rect x="2" y="2" width="20" height="20" rx="4" stroke-width="1.75"></rect>
-              <text x="12" y="10.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="7.5"
-                font-weight="700" font-family="system-ui,sans-serif">√π</text>
-              <text x="12" y="18.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="7.5"
-                font-weight="700" font-family="system-ui,sans-serif">e=</text>
-            </svg>
-            <svg id="sciIconOff" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              aria-hidden="true" hidden>
-              <rect x="2" y="2" width="20" height="20" rx="4" stroke-width="1.75"></rect>
-              <text x="7.5" y="10.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.5"
-                font-weight="700" font-family="system-ui,sans-serif">+</text>
-              <text x="16.5" y="10.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="9"
-                font-weight="700" font-family="system-ui,sans-serif">−</text>
-              <text x="7.5" y="18.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.5"
-                font-weight="700" font-family="system-ui,sans-serif">×</text>
-              <text x="16.5" y="18.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.5"
-                font-weight="700" font-family="system-ui,sans-serif">÷</text>
-            </svg>
-          </button>
-        </div>
-        <button class="tool-icon-btn del-btn" id="del-btn" data-k="⌫" type="button" aria-label="Backspace"
-          title="Delete">⌫</button>
+    <!-- Toolbar at the bottom of the display area -->
+    <div class="calc-toolbar" id="calcToolbar">
+      <div class="toolbar-left">
+        <button class="tool-icon-btn" id="scale-btn" type="button" aria-label="Toggle Units converter"
+          aria-pressed="false" title="Units converter">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 8h18v8H3z"></path>
+            <path d="M7 8v4"></path>
+            <path d="M11 8v3"></path>
+            <path d="M15 8v4"></path>
+            <path d="M19 8v3"></path>
+          </svg>
+        </button>
+        <button class="tool-icon-btn" id="sci-btn" type="button" aria-label="Switch to scientific calculator"
+          aria-pressed="false" title="Scientific mode">
+          <svg id="sciIconOn" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="4" stroke-width="1.75"></rect>
+            <text x="12" y="10.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="7.5"
+              font-weight="700" font-family="system-ui,sans-serif">√π</text>
+            <text x="12" y="18.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="7.5"
+              font-weight="700" font-family="system-ui,sans-serif">e=</text>
+          </svg>
+          <svg id="sciIconOff" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            aria-hidden="true" hidden>
+            <rect x="2" y="2" width="20" height="20" rx="4" stroke-width="1.75"></rect>
+            <text x="7.5" y="10.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.5"
+              font-weight="700" font-family="system-ui,sans-serif">+</text>
+            <text x="16.5" y="10.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="9"
+              font-weight="700" font-family="system-ui,sans-serif">−</text>
+            <text x="7.5" y="18.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.5"
+              font-weight="700" font-family="system-ui,sans-serif">×</text>
+            <text x="16.5" y="18.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.5"
+              font-weight="700" font-family="system-ui,sans-serif">÷</text>
+          </svg>
+        </button>
       </div>
+      <button class="tool-icon-btn del-btn" id="del-btn" data-k="⌫" type="button" aria-label="Backspace"
+        title="Delete">⌫</button>
+    </div>
 
+    <!-- Scientific functions and keypad share the fixed lower screen area -->
+    <section id="panel-wrap" class="panel-wrap">
       <!-- Collapsible Two-Page Scientific Panel (hidden by default) -->
       <div id="sci-panel" class="sci-panel" aria-label="Scientific functions" hidden>
         <!-- Page 1: Primary Functions (Default) -->
