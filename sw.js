@@ -1,4 +1,4 @@
-const CACHE_NAME = 'smartcalc-v4';
+const CACHE_NAME = 'smartcalc-v5';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

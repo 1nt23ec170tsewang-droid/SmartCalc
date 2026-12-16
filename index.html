@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#1F5163">
+  <meta name="theme-color" content="#FFFFFF">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="SmartCalc">
@@ -751,6 +751,16 @@
     }
 
     /* Shop cards */
+    .shop-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px
+    }
+
+    #subpage-tools:has(#p-shop:not([hidden])) {
+      overflow-y: hidden
+    }
+
     .card {
       display: grid;
       gap: 10px;
@@ -1242,19 +1252,21 @@
         <div id="p-shop" class="stack" hidden>
           <label class="field"><span>Price of 1 kg (₹)</span><input id="sKg" inputmode="decimal" placeholder="0"
               autocomplete="off"></label>
-          <div class="card">
-            <h2>Price for a weight</h2>
-            <label class="field"><span>Weight (grams)</span><input id="sG" inputmode="decimal" placeholder="0"
-                autocomplete="off"></label>
-            <p class="out" id="sCost"></p>
-            <p class="formula" id="sCostF"></p>
-          </div>
-          <div class="card">
-            <h2>Weight for a budget</h2>
-            <label class="field"><span>Customer pays (₹)</span><input id="sMoney" inputmode="decimal" placeholder="0"
-                autocomplete="off"></label>
-            <p class="out" id="sWt"></p>
-            <p class="formula" id="sWtF"></p>
+          <div class="shop-cards">
+            <div class="card">
+              <h2>Price for a weight</h2>
+              <label class="field"><span>Weight (grams)</span><input id="sG" inputmode="decimal" placeholder="0"
+                  autocomplete="off"></label>
+              <p class="out" id="sCost"></p>
+              <p class="formula" id="sCostF"></p>
+            </div>
+            <div class="card">
+              <h2>Weight for a budget</h2>
+              <label class="field"><span>Customer pays (₹)</span><input id="sMoney" inputmode="decimal" placeholder="0"
+                  autocomplete="off"></label>
+              <p class="out" id="sWt"></p>
+              <p class="formula" id="sWtF"></p>
+            </div>
           </div>
         </div>
       </div>
