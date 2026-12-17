@@ -28,8 +28,6 @@
     }
   </style>
   <title>SmartCalc</title>
-  <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&display=swap">
   <style>
     /* Layout: one handheld device. The LCD is the single output for every mode;
    the panel under the mode keys holds that mode 's inputs. */
@@ -55,8 +53,8 @@
       --accent-shadow: #15803D;
       --accent-ink: #FFFFFF;
       --danger: #C0392B;
-      --font-ui: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
-      --font-num: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-num: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     @media (prefers-color-scheme: dark) {
@@ -113,6 +111,14 @@
 
     * {
       box-sizing: border-box
+    }
+
+    html,
+    body,
+    button,
+    input,
+    select {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif
     }
 
     body {
@@ -313,6 +319,11 @@
       gap: 18px
     }
 
+    .toolbar-right {
+      display: flex;
+      align-items: center
+    }
+
     .tool-icon-btn.del-btn {
       font-size: 19px;
       color: green
@@ -500,6 +511,11 @@
         background: rgba(74, 222, 128, .14)
       }
 
+      :root:not([data-theme="light"]) .tool-key {
+        background-color: #2C3E47;
+        color: #E7EFF1
+      }
+
       :root:not([data-theme="light"]) .key {
         background-color: #2C3E47;
         color: #E7EFF1
@@ -570,6 +586,11 @@
     :root[data-theme="dark"] .tool-icon-btn[aria-pressed="true"] {
       color: #4ADE80;
       background: rgba(74, 222, 128, .14)
+    }
+
+    :root[data-theme="dark"] .tool-key {
+      background-color: #2C3E47;
+      color: #E7EFF1
     }
 
     :root[data-theme="dark"] .key {
@@ -755,10 +776,6 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px
-    }
-
-    #subpage-tools:has(#p-shop:not([hidden])) {
-      overflow-y: hidden
     }
 
     .card {
@@ -995,6 +1012,130 @@
       padding-block: 0
     }
 
+    .device.in-tools #tool-controls,
+    .device.in-tools #tool-keypad {
+      display: none
+    }
+
+    .device.in-tools #tool-controls {
+      order: 1;
+      display: grid;
+      gap: 8px;
+      flex: 0 0 auto;
+      max-height: 31dvh;
+      overflow-y: hidden;
+      padding: 6px 10px 4px
+    }
+
+    .device.in-tools .lcd-meta,
+    .device.in-tools .lcd-sub {
+      display: none
+    }
+
+    .device.in-tools .lcd-expr {
+      min-height: 1.4em;
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.4;
+      text-align: center;
+      opacity: .75
+    }
+
+    .device.in-tools .lcd {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: flex-end;
+      text-align: right;
+      padding-top: 12px
+    }
+
+    .device.in-tools .lcd-expr,
+    .device.in-tools .lcd-val {
+      width: 100%;
+      text-align: right
+    }
+
+    .device.in-tools .lcd-val {
+      font-size: 30px;
+      font-weight: 500
+    }
+
+    .device.in-tools .lcd {
+      order: 2;
+      flex: 0 0 104px;
+      min-height: 104px
+    }
+
+    .device.in-tools .calc-toolbar {
+      order: 3
+    }
+
+    .device.in-tools .panel-wrap {
+      order: 4;
+      flex: 1 1 0;
+      height: auto;
+      min-height: 0;
+      overflow: hidden
+    }
+
+    .device.in-tools .subpage {
+      flex: 0 0 auto;
+      overflow: hidden;
+      padding-bottom: 4px
+    }
+
+    .device.in-tools #tool-keypad {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      flex: 1 1 0;
+      min-height: 0;
+      max-height: 100%;
+      overflow: hidden;
+      padding: 2px 0 4px
+    }
+
+    .tool-key {
+      width: min(100%, 70px);
+      height: min(100%, 62px);
+      aspect-ratio: 1;
+      justify-self: center;
+      align-self: center;
+      min-width: 0;
+      min-height: 0;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background-color: rgb(240, 233, 233);
+      color: var(--ink);
+      font: 400 18px var(--font-num)
+    }
+
+    .tool-key:active {
+      background: var(--cell);
+      transform: scale(.97)
+    }
+
+    .device.in-tools #tool-controls .field {
+      align-self: flex-start
+    }
+
+    .device.in-tools #tool-controls select {
+      width: 100%;
+      text-align-last: left
+    }
+
+    .device.in-tools #tool-controls .pair {
+      justify-items: start
+    }
+
+    .device.in-tools #tool-controls input.active-converter-input,
+    .device.in-tools #tool-controls select.active-converter-input {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px
+    }
+
     .device,
     .device.in-tools {
       display: flex;
@@ -1044,6 +1185,67 @@
       min-height: 0;
       padding: 0
     }
+
+    .device.in-tools .panel-wrap {
+      flex: 1 1 0;
+      height: auto;
+      min-height: 0;
+      overflow: hidden
+    }
+
+    .device.in-tools .toolbar-right {
+      margin-left: auto;
+      display: flex;
+      gap: 10px
+    }
+
+    .device.in-tools #converter-ac {
+      display: inline-flex
+    }
+
+    .device.in-tools .lcd {
+      flex: 0 0 72px;
+      min-height: 72px;
+      margin: 0;
+      padding: 4px 10px;
+      gap: 0
+    }
+
+    .device.in-tools .lcd-expr {
+      min-height: 1.1em;
+      line-height: 1.1
+    }
+
+    .device.in-tools .lcd-val {
+      font-size: 28px;
+      line-height: 1.1;
+      font-weight: 500;
+      text-align: right
+    }
+
+    .device.in-tools .subpage {
+      flex: 0 0 auto;
+      min-height: 0
+    }
+
+    .device.in-tools #tool-keypad {
+      flex: 1 1 0;
+      min-height: 0;
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      padding: 2px 0 4px
+    }
+
+    .device.in-tools #tool-keypad .tool-key {
+      width: min(100%, 64px);
+      height: min(100%, 64px);
+      aspect-ratio: 1 / 1;
+      border-radius: 50%
+    }
   </style>
 </head>
 
@@ -1056,6 +1258,8 @@
       </div>
       <span id="headerDeg" class="header-deg" hidden>DEG</span>
     </header>
+
+    <div id="tool-controls" hidden></div>
 
     <section class="lcd" role="status" aria-live="polite" aria-atomic="true">
       <div class="lcd-meta"><span id="lcdMode"></span><span id="lcdTag"></span></div>
@@ -1102,8 +1306,12 @@
           </svg>
         </button>
       </div>
-      <button class="tool-icon-btn del-btn" id="del-btn" data-k="⌫" type="button" aria-label="Backspace"
-        title="Delete">⌫</button>
+      <div class="toolbar-right">
+        <button class="tool-icon-btn del-btn" id="converter-ac" type="button" data-converter-key="AC"
+          aria-label="Clear converter input" title="Clear" hidden>AC</button>
+        <button class="tool-icon-btn del-btn" id="del-btn" data-k="⌫" type="button" aria-label="Backspace"
+          title="Delete">⌫</button>
+      </div>
     </div>
 
     <!-- Scientific functions and keypad share the fixed lower screen area -->
@@ -1183,7 +1391,7 @@
       <!-- Sub-page inside calculator: Units, Currency, Land, Container, Shop -->
       <div id="subpage-tools" class="subpage" aria-label="Converters and shop tools" hidden>
         <nav class="modes" role="tablist" aria-label="Tools">
-          <button class="mode" role="tab" data-mode="units">Units</button>
+          <button class="mode" role="tab" data-mode="units">Temperature</button>
           <button class="mode" role="tab" data-mode="cur">Currency</button>
           <button class="mode" role="tab" data-mode="land">Land</button>
           <button class="mode" role="tab" data-mode="box">Container</button>
@@ -1257,18 +1465,28 @@
               <h2>Price for a weight</h2>
               <label class="field"><span>Weight (grams)</span><input id="sG" inputmode="decimal" placeholder="0"
                   autocomplete="off"></label>
-              <p class="out" id="sCost"></p>
-              <p class="formula" id="sCostF"></p>
             </div>
             <div class="card">
               <h2>Weight for a budget</h2>
               <label class="field"><span>Customer pays (₹)</span><input id="sMoney" inputmode="decimal" placeholder="0"
                   autocomplete="off"></label>
-              <p class="out" id="sWt"></p>
-              <p class="formula" id="sWtF"></p>
             </div>
           </div>
         </div>
+      </div>
+      <div id="tool-keypad" aria-label="Converter numeric keypad" hidden>
+        <button class="tool-key" type="button" data-tool-key="0">0</button>
+        <button class="tool-key" type="button" data-tool-key="9">9</button>
+        <button class="tool-key" type="button" data-tool-key="8">8</button>
+        <button class="tool-key" type="button" data-tool-key="7">7</button>
+        <button class="tool-key" type="button" data-tool-key="6">6</button>
+        <button class="tool-key" type="button" data-tool-key="5">5</button>
+        <button class="tool-key" type="button" data-tool-key="4">4</button>
+        <button class="tool-key" type="button" data-tool-key="3">3</button>
+        <button class="tool-key" type="button" data-tool-key="2">2</button>
+        <button class="tool-key" type="button" data-tool-key="1">1</button>
+        <button class="tool-key" type="button" data-tool-key=".">.</button>
+        <button class="tool-key" type="button" data-tool-key="±">±</button>
       </div>
     </section>
   </main>
@@ -1307,9 +1525,13 @@
         $('lcdExpr').textContent = expr || ' ';
         $('lcdVal').textContent = val;
         $('lcdSub').textContent = sub || ' ';
-        var n = String(val).length;
-        var k = window.innerWidth >= 900 ? 1.7 : 1;
-        $('lcdVal').style.fontSize = Math.round((n <= 9 ? 44 : n <= 12 ? 36 : n <= 16 ? 28 : 22) * k) + 'px';
+        if (mode === 'Calc') {
+          var n = String(val).length;
+          var k = window.innerWidth >= 900 ? 1.7 : 1;
+          $('lcdVal').style.fontSize = Math.round((n <= 9 ? 44 : n <= 12 ? 36 : n <= 16 ? 28 : 22) * k) + 'px';
+        } else {
+          $('lcdVal').style.fontSize = '28px';
+        }
       }
       function fill(sel, items, val) {
         sel.innerHTML = '';
@@ -1339,6 +1561,7 @@
       var sciDeg = false; // Default Rad/Deg state; synced across Page 1 & Page 2
 
       var FN_PREFIXES = [
+        // Longer/inverse names must be matched before regular trig/hyperbolic names.
         'sinh⁻¹(', 'cosh⁻¹(', 'tanh⁻¹(',
         'sin⁻¹(', 'cos⁻¹(', 'tan⁻¹(',
         'sinh(', 'cosh(', 'tanh(',
@@ -1449,6 +1672,21 @@
         return res;
       }
 
+      function calcAsin(x, deg) {
+        if (x < -1 || x > 1) return NaN;
+        var result = Math.asin(x);
+        return deg ? result * 180 / Math.PI : result;
+      }
+      function calcAcos(x, deg) {
+        if (x < -1 || x > 1) return NaN;
+        var result = Math.acos(x);
+        return deg ? result * 180 / Math.PI : result;
+      }
+      function calcAtan(x, deg) {
+        var result = Math.atan(x);
+        return deg ? result * 180 / Math.PI : result;
+      }
+
       function applySciFn(name, x, deg) {
         var rad = deg ? x * Math.PI / 180 : x;
         var mod = deg ? (((x % 360) + 360) % 360) : null;
@@ -1459,9 +1697,9 @@
             if (deg && (mod === 0 || mod === 180)) return 0;
             if (deg && (mod === 90 || mod === 270)) return NaN;
             return Math.tan(rad);
-          case 'sin⁻¹': return (x < -1 || x > 1) ? NaN : (deg ? Math.asin(x) * 180 / Math.PI : Math.asin(x));
-          case 'cos⁻¹': return (x < -1 || x > 1) ? NaN : (deg ? Math.acos(x) * 180 / Math.PI : Math.acos(x));
-          case 'tan⁻¹': return deg ? Math.atan(x) * 180 / Math.PI : Math.atan(x);
+          case 'sin⁻¹': return calcAsin(x, deg);
+          case 'cos⁻¹': return calcAcos(x, deg);
+          case 'tan⁻¹': return calcAtan(x, deg);
           case 'sinh': return Math.sinh(x);
           case 'cosh': return Math.cosh(x);
           case 'tanh': return Math.tanh(x);
@@ -1595,7 +1833,7 @@
             if (!peek() || peek().type !== 'rparen') return { ok: false, kind: 'syntax', msg: 'Missing )' };
             next();
             var res = applySciFn(t.val, arg.val, deg);
-            if (!isFinite(res)) return { ok: false, kind: 'domain', msg: 'Domain error' };
+            if (!isFinite(res)) return { ok: false, kind: 'domain', msg: 'Domain Error' };
             return { ok: true, val: res };
           }
           return { ok: false, kind: 'syntax', msg: 'Format error' };
@@ -1828,8 +2066,9 @@
       }
       function updUnits() {
         var cat = $('uCat').value, f = $('uFrom').value, t = $('uTo').value, v = num($('uVal'));
-        if (!isFinite(v)) { show('Units', 'Enter a number', '—', '', cat); return; }
-        show('Units', fmt(v, 6) + ' ' + f + ' =', fmt(convertUnit(cat, v, f, t), 6), t, cat);
+        if (!isFinite(v)) { show('Temperature', 'Enter a number', '—', '', cat); return; }
+        var result = convertUnit(cat, v, f, t);
+        show('Temperature', fmt(v, 6) + ' ' + f + ' = ' + fmt(result, 6) + ' ' + t, fmt(result, 6), '', '');
       }
 
       /* ---------- Currency ---------- */
@@ -1909,7 +2148,8 @@
         var rate = RATES[t] / RATES[f];
         var tag = '1 ' + f + ' = ' + fmt(rate, 4) + ' ' + t;
         if (!isFinite(a)) { show('Currency', 'Enter a number', '—', '', tag); return; }
-        show('Currency', fmt(a, 2) + ' ' + f + ' =', fmt(a * rate, 2), t, tag);
+        var result = a * rate;
+        show('Currency', fmt(a, 2) + ' ' + f + ' = ' + fmt(result, 2) + ' ' + t, fmt(result, 2), '', '');
       }
 
       /* ---------- Land ---------- */
@@ -1918,7 +2158,8 @@
         var v = num($('lVal')), f = $('lFrom').value, t = $('lTo').value;
         if (!isFinite(v)) { show('Land', 'Enter a number', '—', '', 'Area'); return; }
         var sqft = v * LAND[f];
-        show('Land', fmt(v, 4) + ' ' + f + ' =', fmt(sqft / LAND[t], 4), t, 'Area');
+        var result = sqft / LAND[t];
+        show('Land', fmt(v, 4) + ' ' + f + ' = ' + fmt(result, 4) + ' ' + t, fmt(result, 4), '', '');
       }
 
       /* ---------- Container ---------- */
@@ -1928,24 +2169,36 @@
         if (!isFinite(l) || !isFinite(b) || !isFinite(h)) { show('Container', 'Enter a number', '—', '', 'Capacity'); return; }
         var m3 = (l * LEN[u]) * (b * LEN[u]) * (h * LEN[u]);
         var litres = m3 * 1000;
-        show('Container', fmt(l, 3) + ' × ' + fmt(b, 3) + ' × ' + fmt(h, 3) + ' ' + u, fmt(litres, 3), 'litres', 'Capacity');
+        show('Container', fmt(l, 3) + ' × ' + fmt(b, 3) + ' × ' + fmt(h, 3) + ' ' + u + ' = ' + fmt(litres, 3) + ' litres', fmt(litres, 3), '', '');
       }
 
       /* ---------- Shop ---------- */
-      var shopLast = 'cost';
       function updShop() {
         var p = num($('sKg')), g = num($('sG')), m = num($('sMoney'));
-        var cost = g / 1000 * p;
-        var wt = (p > 0) ? m / p * 1000 : (p === 0 ? 0 : NaN);
-        var okC = isFinite(cost), okW = isFinite(wt);
-        $('sCost').textContent = okC ? '₹' + fmt(cost, 2) : '—';
-        $('sCostF').textContent = okC ? fmt(g, 2) + ' g ÷ 1,000 × ' + fmt(p, 2) + ' = ₹' + fmt(cost, 2) : 'Enter the price per kg and the weight.';
-        $('sWt').textContent = okW ? fmt(wt, 2) + ' g' + (wt >= 1000 ? '  (' + fmt(wt / 1000, 3) + ' kg)' : '') : '—';
-        $('sWtF').textContent = okW ? '₹' + fmt(m, 2) + ' ÷ ' + fmt(p, 2) + ' × 1,000 = ' + fmt(wt, 2) + ' g' : 'Enter the price per kg and the amount.';
-        if (shopLast === 'cost') {
-          show('Shop price', okC ? fmt(g, 2) + ' g at ₹' + fmt(p, 2) + '/kg' : 'Enter the details', okC ? '₹' + fmt(cost, 2) : '—', okC ? 'to pay' : '', 'Price');
+        if (p <= 0) {
+          show('Shop price', 'Enter price per kg', '—', '', '');
+          return;
+        }
+        if (g > 0 && m > 0) {
+          var total = p / 1000 * g;
+          var balance = Math.round((m - total) * 100) / 100;
+          var balanceLabel = balance > 0 ? 'Change' : balance < 0 ? 'Due' : 'Balanced';
+          show('Shop price',
+            'Paid ₹' + fmt(m, 2) + ' − Total ₹' + fmt(total, 2) + ' = ' + balanceLabel,
+            '₹' + fmt(Math.abs(balance), 2), '', '');
+        } else if (g > 0) {
+          var cost = p / 1000 * g;
+          show('Shop price',
+            '₹' + fmt(p, 2) + '/kg × ' + fmt(g, 2) + ' g = Total',
+            '₹' + fmt(cost, 2), '', '');
+        } else if (m > 0) {
+          var wt = m / p * 1000;
+          var weight = fmt(wt, 2) + ' g' + (wt >= 1000 ? ' (' + fmt(wt / 1000, 3) + ' kg)' : '');
+          show('Shop price',
+            '₹' + fmt(m, 2) + ' ÷ ₹' + fmt(p, 2) + '/kg = Weight',
+            weight, '', '');
         } else {
-          show('Shop price', okW ? '₹' + fmt(m, 2) + ' at ₹' + fmt(p, 2) + '/kg' : 'Enter the details', okW ? fmt(wt, 2) : '—', okW ? 'grams' : '', 'Weight');
+          show('Shop price', 'Enter weight or customer pays', '—', '', '');
         }
       }
 
@@ -1954,7 +2207,28 @@
       var UPDATERS = { calc: updCalc, units: updUnits, cur: updCur, land: updLand, box: updBox, shop: updShop };
       var mode = 'calc';
       var lastTool = 'units';
+      var activeConverterInput = null;
       function update() { UPDATERS[mode](); }
+      function setActiveConverterInput(input) {
+        if (!input) return;
+        if (activeConverterInput) activeConverterInput.classList.remove('active-converter-input');
+        activeConverterInput = input;
+        activeConverterInput.classList.add('active-converter-input');
+        if (typeof input.focus === 'function') input.focus();
+      }
+      function applyConverterKey(key) {
+        var input = activeConverterInput;
+        if (!input) return;
+        if (key === 'AC') input.value = '';
+        else if (key === '⌫') input.value = input.value.slice(0, -1);
+        else if (key === '±') input.value = input.value ? String(-num(input)) : '-';
+        else if (key === '.') {
+          if (!input.value.includes('.')) input.value += input.value ? '.' : '0.';
+        } else if (/^[0-9]$/.test(key)) {
+          input.value = input.value === '0' ? key : input.value + key;
+        }
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      }
       function syncDegBtns() {
         document.querySelectorAll('[data-sci="deg"]').forEach(function (b) {
           b.textContent = sciDeg ? 'Deg' : 'Rad';
@@ -1989,12 +2263,21 @@
         document.querySelector('.device').classList.toggle('in-tools', inTools);
         $('p-calc').hidden = inTools;
         $('sci-panel').hidden = inTools || !sciOpen;
-        $('del-btn').hidden = inTools;
+        $('converter-ac').hidden = !inTools;
         $('subpage-tools').hidden = !inTools;
+        $('tool-controls').hidden = !inTools;
+        $('tool-keypad').hidden = !inTools;
         $('scale-btn').setAttribute('aria-pressed', m === 'units' ? 'true' : 'false');
+        $('scale-btn').setAttribute('aria-label', inTools ? 'Close converter tools' : 'Open Temperature converter');
         syncDegBtns();
         TOOLS.forEach(function (x) {
           $('p-' + x).hidden = x !== m;
+          if (inTools && x === m) {
+            $('tool-controls').appendChild($('p-' + x));
+            $('p-' + x).hidden = false;
+          } else if (!inTools) {
+            $('subpage-tools').appendChild($('p-' + x));
+          }
           var t = document.querySelector('[data-mode="' + x + '"]');
           if (t) {
             t.setAttribute('aria-selected', x === m ? 'true' : 'false');
@@ -2003,6 +2286,17 @@
         });
         if (m === 'cur') fetchLiveRates();
         update();
+        if (inTools) {
+          var defaultInputId = m === 'units' ? 'uVal' :
+            m === 'cur' ? 'cAmt' :
+              m === 'land' ? 'lVal' :
+                m === 'box' ? 'bL' :
+                  m === 'shop' ? 'sKg' : null;
+          setActiveConverterInput(defaultInputId ? $(defaultInputId) : null);
+        } else if (activeConverterInput) {
+          activeConverterInput.classList.remove('active-converter-input');
+          activeConverterInput = null;
+        }
       }
 
       /* ---------- Events ---------- */
@@ -2025,8 +2319,27 @@
           else if (action === 'deg') { sciDeg = !sciDeg; syncDegBtns(); update(); }
           return;
         }
+        var converterAction = e.target.closest('[data-converter-key]');
+        if (converterAction) {
+          applyConverterKey(converterAction.getAttribute('data-converter-key'));
+          return;
+        }
+        var tk = e.target.closest('[data-tool-key]');
+        if (tk) {
+          var key = tk.getAttribute('data-tool-key');
+          applyConverterKey(key);
+          return;
+        }
         var k = e.target.closest('[data-k]');
-        if (k) { press(k.getAttribute('data-k')); update(); return; }
+        if (k) {
+          if (mode !== 'calc' && k.id === 'del-btn') {
+            applyConverterKey(k.getAttribute('data-k'));
+            return;
+          }
+          press(k.getAttribute('data-k'));
+          update();
+          return;
+        }
         var tab = e.target.closest('[data-mode]');
         if (tab) { setMode(tab.getAttribute('data-mode')); return; }
         var sw = e.target.closest('[data-swap]');
@@ -2039,10 +2352,18 @@
       });
       document.addEventListener('input', function (e) {
         var id = e.target.id;
-        if (id === 'sG') shopLast = 'cost';
-        if (id === 'sMoney') shopLast = 'wt';
         if (id === 'uCat') setUnitCat();
         update();
+      });
+      document.addEventListener('focusin', function (e) {
+        if (mode !== 'calc' && e.target && e.target.tagName === 'INPUT') {
+          setActiveConverterInput(e.target);
+        }
+      });
+      document.addEventListener('click', function (e) {
+        if (mode !== 'calc' && e.target && e.target.tagName === 'INPUT') {
+          setActiveConverterInput(e.target);
+        }
       });
       $('rateReset').addEventListener('click', function () {
         CODES.forEach(function (c) {
@@ -2072,7 +2393,18 @@
       });
       var KEYMAP = { '/': '÷', '*': '×', '-': '−', '+': '+', '^': '^', '(': '(', ')': ')', '!': '!', 'Enter': '=', '=': '=', 'Backspace': '⌫', 'Escape': 'AC', '%': '%', ',': '.', '.': '.' };
       document.addEventListener('keydown', function (e) {
-        if (mode !== 'calc' || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (mode !== 'calc') {
+          var converterKey = /^[0-9]$/.test(e.key) ? e.key :
+            e.key === '.' || e.key === ',' ? '.' :
+              e.key === 'Backspace' ? '⌫' :
+                e.key === 'Escape' ? 'AC' : null;
+          if (converterKey) {
+            e.preventDefault();
+            applyConverterKey(converterKey);
+          }
+          return;
+        }
         var tag = e.target.tagName;
         if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
         if (tag === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) return;
@@ -2091,16 +2423,11 @@
           if (el) el.value = '';
         });
         clearAll();
-        shopLast = 'cost';
         lastTool = 'units';
         sciDeg = true;
         syncDegBtns();
         setSciPage(false);
         setSci(false);
-        if ($('sCost')) $('sCost').textContent = '—';
-        if ($('sCostF')) $('sCostF').textContent = 'Enter the price per kg and the weight.';
-        if ($('sWt')) $('sWt').textContent = '—';
-        if ($('sWtF')) $('sWtF').textContent = 'Enter the price per kg and the amount.';
         fill($('uCat'), Object.keys(UNITS), 'Temperature');
         setUnitCat();
         fill($('cFrom'), CODES, 'USD');
