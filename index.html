@@ -117,7 +117,8 @@
     body,
     button,
     input,
-    select {
+    select,
+    textarea {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif
     }
 
@@ -242,6 +243,17 @@
     }
 
     .lcd-val {
+      display: block;
+      width: 100%;
+      border: 0;
+      margin: 0;
+      padding: 0 2px 0 0;
+      background: transparent;
+      resize: none;
+      overflow: hidden;
+      outline: none;
+      caret-color: var(--lcd-ink);
+      font-family: inherit;
       font-size: 44px;
       line-height: 1.1;
       font-weight: 400;
@@ -249,6 +261,16 @@
       overflow-wrap: anywhere;
       font-variant-numeric: tabular-nums;
       color: var(--lcd-ink)
+    }
+
+    .lcd-val:focus,
+    .lcd-val:focus-visible {
+      outline: none
+    }
+
+    .lcd-val[readonly] {
+      caret-color: transparent;
+      cursor: default
     }
 
     .lcd-sub {
@@ -1027,6 +1049,130 @@
       padding: 6px 10px 4px
     }
 
+    .device.in-tools.in-elec #tool-controls {
+      max-height: 37dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch
+    }
+
+    #p-elec {
+      gap: 8px
+    }
+
+    .elec-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px
+    }
+
+    .elec-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px
+    }
+
+    #p-elec .field>span {
+      font-size: 11px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    #p-elec input {
+      height: 38px;
+      padding: 0 10px;
+      font-size: 15px
+    }
+
+    #p-elec .cells {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px
+    }
+
+    #p-elec .cell {
+      padding: 6px 8px
+    }
+
+    #p-elec .cell b {
+      font-size: 14px
+    }
+
+    #p-elec .cell small {
+      font-size: 10px;
+      letter-spacing: .04em
+    }
+
+    .cell-val {
+      display: flex;
+      align-items: baseline;
+      gap: 1px;
+      font: 500 14px var(--font-num);
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      min-width: 0
+    }
+
+    .cell-unit {
+      flex: 0 0 auto;
+      user-select: none
+    }
+
+    .cell-wrap {
+      display: inline-grid;
+      align-items: center;
+      max-width: calc(100% - 28px);
+      min-width: 1ch;
+      margin-right: 3px
+    }
+
+    .cell-wrap::after {
+      content: attr(data-val);
+      grid-area: 1 / 1;
+      visibility: hidden;
+      white-space: pre;
+      padding-right: 2px;
+      font: 500 14px var(--font-num);
+      font-variant-numeric: tabular-nums
+    }
+
+    #p-elec .cell-wrap .cell-input {
+      grid-area: 1 / 1;
+      width: 100%;
+      min-width: 1ch
+    }
+
+    #p-elec .cell-input {
+      flex: 1 1 0;
+      width: 100%;
+      min-width: 0;
+      height: auto;
+      padding: 0 2px 0 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: inherit;
+      font: 500 14px var(--font-num);
+      font-variant-numeric: tabular-nums;
+      outline: none
+    }
+
+    #p-elec .cell-input:focus,
+    #p-elec .cell-input:focus-visible {
+      outline: none
+    }
+
+    .device.in-tools #tool-controls #p-elec input.cell-input.active-converter-input {
+      outline: none;
+      box-shadow: inset 0 -1.5px 0 var(--accent)
+    }
+
+    .elec-err {
+      margin: 0;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--danger)
+    }
+
     .device.in-tools .lcd-meta,
     .device.in-tools .lcd-sub {
       display: none
@@ -1264,7 +1410,8 @@
     <section class="lcd" role="status" aria-live="polite" aria-atomic="true">
       <div class="lcd-meta"><span id="lcdMode"></span><span id="lcdTag"></span></div>
       <div class="lcd-expr" id="lcdExpr"></div>
-      <div class="lcd-val" id="lcdVal">0</div>
+      <textarea class="lcd-val" id="lcdVal" rows="1" inputmode="none" autocomplete="off" autocorrect="off"
+        autocapitalize="off" spellcheck="false" aria-label="Calculator display">0</textarea>
       <div class="lcd-sub" id="lcdSub"></div>
     </section>
 
@@ -1339,6 +1486,7 @@
           <button class="sci-key" data-k="eˣ">eˣ</button>
           <button class="sci-key" data-k="x²">x²</button>
           <button class="sci-key op-sci" data-k="xʸ">xʸ</button>
+          <button class="sci-key" data-k="log2">log₂</button>
         </div>
         <!-- Page 2: Secondary / Inverse Functions -->
         <div id="sci-page-2" class="sci-grid" hidden>
@@ -1388,20 +1536,20 @@
         <button class="key eq" data-k="=" aria-label="Equals">=</button>
       </div>
 
-      <!-- Sub-page inside calculator: Units, Currency, Land, Container, Shop -->
+      <!-- Sub-page inside calculator: Units, Currency, Land, Shop, Electricity -->
       <div id="subpage-tools" class="subpage" aria-label="Converters and shop tools" hidden>
         <nav class="modes" role="tablist" aria-label="Tools">
           <button class="mode" role="tab" data-mode="units">Temperature</button>
           <button class="mode" role="tab" data-mode="cur">Currency</button>
           <button class="mode" role="tab" data-mode="land">Land</button>
-          <button class="mode" role="tab" data-mode="box">Container</button>
           <button class="mode" role="tab" data-mode="shop">Shop price</button>
+          <button class="mode" role="tab" data-mode="elec">Electricity Bill</button>
         </nav>
 
         <!-- Units -->
         <div id="p-units" class="stack" hidden>
           <label class="field"><span>Category</span><select id="uCat"></select></label>
-          <label class="field"><span>Value</span><input id="uVal" inputmode="decimal" placeholder="0"
+          <label class="field"><span>Value</span><input id="uVal" inputmode="none" placeholder="0"
               autocomplete="off"></label>
           <div class="pair">
             <label class="field"><span>From</span><select id="uFrom"></select></label>
@@ -1412,7 +1560,7 @@
 
         <!-- Currency -->
         <div id="p-cur" class="stack" hidden>
-          <label class="field"><span>Amount</span><input id="cAmt" inputmode="decimal" placeholder="0"
+          <label class="field"><span>Amount</span><input id="cAmt" inputmode="none" placeholder="0"
               autocomplete="off"></label>
           <div class="pair">
             <label class="field"><span>From</span><select id="cFrom"></select></label>
@@ -1432,7 +1580,7 @@
 
         <!-- Land -->
         <div id="p-land" class="stack" hidden>
-          <label class="field"><span>Area</span><input id="lVal" inputmode="decimal" placeholder="0"
+          <label class="field"><span>Area</span><input id="lVal" inputmode="none" placeholder="0"
               autocomplete="off"></label>
           <div class="pair">
             <label class="field"><span>From</span><select id="lFrom"></select></label>
@@ -1442,34 +1590,65 @@
           <p class="note">1 Acre = 8 Kanal. 1 Kanal = 20 Marla = 5,445 sq ft, so 1 Marla = 272.25 sq ft.</p>
         </div>
 
-        <!-- Container -->
-        <div id="p-box" class="stack" hidden>
-          <div class="triple">
-            <label class="field"><span>Length</span><input id="bL" inputmode="decimal" placeholder="0"
-                autocomplete="off"></label>
-            <label class="field"><span>Breadth</span><input id="bB" inputmode="decimal" placeholder="0"
-                autocomplete="off"></label>
-            <label class="field"><span>Height</span><input id="bH" inputmode="decimal" placeholder="0"
-                autocomplete="off"></label>
-          </div>
-          <label class="field"><span>Measured in</span><select id="bU"></select></label>
-          <p class="note">Litres = length × breadth × height in metres × 1,000. One cubic metre is 1,000 litres.</p>
-        </div>
-
         <!-- Shop -->
         <div id="p-shop" class="stack" hidden>
-          <label class="field"><span>Price of 1 kg (₹)</span><input id="sKg" inputmode="decimal" placeholder="0"
+          <label class="field"><span>Price of 1 kg (₹)</span><input id="sKg" inputmode="none" placeholder="0"
               autocomplete="off"></label>
           <div class="shop-cards">
             <div class="card">
               <h2>Price for a weight</h2>
-              <label class="field"><span>Weight (grams)</span><input id="sG" inputmode="decimal" placeholder="0"
+              <label class="field"><span>Weight (grams)</span><input id="sG" inputmode="none" placeholder="0"
                   autocomplete="off"></label>
             </div>
             <div class="card">
               <h2>Weight for a budget</h2>
-              <label class="field"><span>Customer pays (₹)</span><input id="sMoney" inputmode="decimal" placeholder="0"
+              <label class="field"><span>Customer pays (₹)</span><input id="sMoney" inputmode="none" placeholder="0"
                   autocomplete="off"></label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Electricity Bill -->
+        <div id="p-elec" class="stack" hidden>
+          <div class="elec-row-2">
+            <label class="field"><span>Prev Reading (kWh)</span><input id="ePrev" inputmode="none" placeholder="0"
+                autocomplete="off"></label>
+            <label class="field"><span>Curr Reading (kWh)</span><input id="eCurr" inputmode="none" placeholder="0"
+                autocomplete="off"></label>
+          </div>
+          <div class="elec-row-3">
+            <label class="field"><span>MF</span><input id="eMf" inputmode="none" placeholder="1.0"
+                autocomplete="off"></label>
+            <label class="field"><span>Load (kW)</span><input id="eLoad" inputmode="none" placeholder="1.0"
+                autocomplete="off"></label>
+            <label class="field"><span>Adjustments (₹)</span><input id="eAdj" inputmode="none" placeholder="0.0"
+                autocomplete="off"></label>
+          </div>
+          <p class="elec-err" id="eErr" role="alert" hidden></p>
+          <div class="cells" id="eCells">
+            <label class="cell">
+              <span class="cell-val"><span class="cell-wrap" data-val="0"><input id="ebUnits" class="cell-input" inputmode="none" placeholder="0" autocomplete="off"></span><span class="cell-unit">kWh</span></span>
+              <small>Billed Units (kWh)</small>
+            </label>
+            <label class="cell">
+              <span class="cell-val"><span class="cell-unit">₹</span><input id="ebEnergy" class="cell-input" inputmode="none" placeholder="0.00" autocomplete="off"></span>
+              <small>Energy Charges (₹)</small>
+            </label>
+            <label class="cell">
+              <span class="cell-val"><span class="cell-unit">₹</span><input id="ebDuty" class="cell-input" inputmode="none" placeholder="0.00" autocomplete="off"></span>
+              <small>Electricity Duty (₹)</small>
+            </label>
+            <label class="cell">
+              <span class="cell-val"><span class="cell-unit">₹</span><input id="ebFixed" class="cell-input" inputmode="none" placeholder="0.00" autocomplete="off"></span>
+              <small>Fixed Charges (₹)</small>
+            </label>
+            <label class="cell">
+              <span class="cell-val"><span class="cell-unit">₹</span><input id="ebAdj" class="cell-input" inputmode="none" placeholder="0.00" autocomplete="off"></span>
+              <small>Adjustments (₹)</small>
+            </label>
+            <div class="cell hit">
+              <b id="ebTotal">₹13.00</b>
+              <small>Total Payable Bill (₹)</small>
             </div>
           </div>
         </div>
@@ -1508,7 +1687,11 @@
         if (s === 'Error' || /e/i.test(s)) return s;
         var neg = s.charAt(0) === '-';
         var parts = (neg ? s.slice(1) : s).split('.');
-        var ii = parts[0] === '' ? '0' : new Intl.NumberFormat('en-IN').format(Number(parts[0]));
+        if (parts[0] === '') return (neg ? '-' : '') + (parts.length > 1 ? '.' + parts[1] : '');
+        if (parts[0].length > 1 && parts[0].charAt(0) === '0') {
+          return (neg ? '-' : '') + parts[0] + (parts.length > 1 ? '.' + parts[1] : '');
+        }
+        var ii = parts[0].replace(/\B(?=(\d{2})*\d{3}$)/g, ',');
         return (neg ? '-' : '') + ii + (parts.length > 1 ? '.' + parts[1] : '');
       }
       function num(el) {
@@ -1519,19 +1702,48 @@
       }
 
       /* ---------- LCD ---------- */
+      function resizeLcdVal() {
+        var el = $('lcdVal');
+        var lcd = el && el.parentElement;
+        if (!el || !lcd) return;
+        el.style.height = 'auto';
+        el.style.overflowY = 'hidden';
+        var cs = window.getComputedStyle(lcd);
+        var padV = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+        var used = padV;
+        for (var i = 0; i < lcd.children.length; i++) {
+          var ch = lcd.children[i];
+          if (ch !== el && ch.offsetParent !== null) {
+            used += ch.offsetHeight;
+          }
+        }
+        var sh = el.scrollHeight;
+        if (lcd.clientHeight > used + 24) {
+          var avail = Math.max(28, lcd.clientHeight - used - 2);
+          if (sh > avail) {
+            el.style.height = avail + 'px';
+            el.style.overflowY = 'auto';
+            return;
+          }
+        }
+        el.style.height = sh + 'px';
+      }
       function show(mode, expr, val, sub, tag) {
         $('lcdMode').textContent = (mode === 'Calc') ? '' : mode;
         $('lcdTag').textContent = tag || '';
-        $('lcdExpr').textContent = expr || ' ';
-        $('lcdVal').textContent = val;
-        $('lcdSub').textContent = sub || ' ';
+        $('lcdExpr').textContent = expr || '\u00a0';
+        var lcdVal = $('lcdVal');
+        var strVal = String(val);
+        if (lcdVal.value !== strVal) lcdVal.value = strVal;
+        $('lcdSub').textContent = sub || '\u00a0';
         if (mode === 'Calc') {
-          var n = String(val).length;
+          var n = strVal.length;
           var k = window.innerWidth >= 900 ? 1.7 : 1;
-          $('lcdVal').style.fontSize = Math.round((n <= 9 ? 44 : n <= 12 ? 36 : n <= 16 ? 28 : 22) * k) + 'px';
+          lcdVal.style.fontSize = Math.round((n <= 9 ? 44 : n <= 12 ? 36 : n <= 16 ? 28 : 22) * k) + 'px';
         } else {
-          $('lcdVal').style.fontSize = '28px';
+          lcdVal.style.fontSize = '28px';
         }
+        resizeLcdVal();
       }
       function fill(sel, items, val) {
         sel.innerHTML = '';
@@ -1556,6 +1768,9 @@
 
       /* ---------- Calc (Prefix Expression Parser & Scientific Engine) ---------- */
       var C = { buf: '0', fresh: true, expr: '', errMsg: '' };
+      var calcSelStart = 1;
+      var calcSelEnd = 1;
+      var syncingCalcSelection = false;
       var sciOpen = false;
       var sciInv = false;
       var sciDeg = false; // Default Rad/Deg state; synced across Page 1 & Page 2
@@ -1566,7 +1781,7 @@
         'sin⁻¹(', 'cos⁻¹(', 'tan⁻¹(',
         'sinh(', 'cosh(', 'tanh(',
         'sin(', 'cos(', 'tan(',
-        'log(', 'abs(', 'ln(', '√(', '∛('
+        'log2(', 'log(', 'abs(', 'ln(', '√(', '∛('
       ];
       var ALL_PREFIXES = FN_PREFIXES.concat(['e^(', '2^(', '1/(']);
 
@@ -1711,6 +1926,7 @@
           case 'abs': return Math.abs(x);
           case 'ln': return x <= 0 ? NaN : Math.log(x);
           case 'log': return x <= 0 ? NaN : Math.log10(x);
+          case 'log2': return x <= 0 ? NaN : Math.log2(x);
           default: return NaN;
         }
       }
@@ -1847,11 +2063,75 @@
         return { ok: true, val: finalVal, closed: closed };
       }
 
+      function displayToRawIndex(displayStr, dPos) {
+        if (displayStr === 'Error') return dPos <= 0 ? 0 : displayStr.length;
+        var count = 0;
+        var limit = Math.max(0, Math.min(dPos, displayStr.length));
+        for (var i = 0; i < limit; i++) {
+          if (displayStr.charAt(i) !== ',') count++;
+        }
+        return count;
+      }
+
+      function rawToDisplayIndex(displayStr, rPos) {
+        if (displayStr === 'Error') return Math.max(0, Math.min(rPos, displayStr.length));
+        if (rPos <= 0) return 0;
+        var count = 0;
+        for (var i = 0; i < displayStr.length; i++) {
+          if (displayStr.charAt(i) !== ',') {
+            count++;
+            if (count === rPos) return i + 1;
+          }
+        }
+        return displayStr.length;
+      }
+
+      function clampCalcSel() {
+        var len = C.buf.length;
+        calcSelStart = Math.max(0, Math.min(calcSelStart, len));
+        calcSelEnd = Math.max(calcSelStart, Math.min(calcSelEnd, len));
+      }
+
+      function readCalcSelFromDom() {
+        var el = $('lcdVal');
+        if (!el || mode !== 'calc') return;
+        if (typeof el.selectionStart === 'number' && typeof el.selectionEnd === 'number') {
+          calcSelStart = displayToRawIndex(el.value, el.selectionStart);
+          calcSelEnd = displayToRawIndex(el.value, el.selectionEnd);
+          clampCalcSel();
+        }
+      }
+
+      function applyCalcDomSelection(shouldFocus) {
+        if (mode !== 'calc') return;
+        var el = $('lcdVal');
+        if (!el) return;
+        clampCalcSel();
+        var dStart = rawToDisplayIndex(el.value, calcSelStart);
+        var dEnd = rawToDisplayIndex(el.value, calcSelEnd);
+        syncingCalcSelection = true;
+        try {
+          if (shouldFocus && document.activeElement !== el) {
+            el.focus({ preventScroll: true });
+          }
+          if (document.activeElement === el || shouldFocus) {
+            el.setSelectionRange(dStart, dEnd);
+            if (el.style.overflowY === 'auto' && dStart === el.value.length) {
+              el.scrollTop = el.scrollHeight;
+            }
+          }
+        } finally {
+          syncingCalcSelection = false;
+        }
+      }
+
       function clearAll() {
         C.buf = '0';
         C.fresh = true;
         C.expr = '';
         C.errMsg = '';
+        calcSelStart = 1;
+        calcSelEnd = 1;
       }
 
       function endsWithVal(s) {
@@ -1861,21 +2141,54 @@
         return /[+\-−×*÷/^]$/.test(s);
       }
 
-      function insertPrefix(prefix, needsMulIfPrefixed) {
-        if (C.buf === 'Error' || C.fresh) {
+      function insertPrefixAt(prefix, needsMulIfPrefixed, start, end) {
+        var atFreshEnd = C.fresh && (C.buf === '0' || (start === C.buf.length && end === C.buf.length));
+        if (C.buf === 'Error' || atFreshEnd) {
           C.buf = prefix;
           C.fresh = false;
           C.expr = '';
+          calcSelStart = calcSelEnd = prefix.length;
           return;
         }
-        if (C.buf === '0') {
+        if (C.buf === '0' && start === end) {
           C.buf = prefix;
+          C.fresh = false;
+          calcSelStart = calcSelEnd = prefix.length;
           return;
         }
-        if (needsMulIfPrefixed && endsWithVal(C.buf)) {
-          C.buf += '×' + prefix;
+        var before = C.buf.slice(0, start);
+        var after = C.buf.slice(end);
+        var ins = (needsMulIfPrefixed && endsWithVal(before)) ? ('×' + prefix) : prefix;
+        C.buf = before + ins + after;
+        C.fresh = false;
+        calcSelStart = calcSelEnd = start + ins.length;
+      }
+
+      function pressForwardDelete() {
+        readCalcSelFromDom();
+        C.errMsg = '';
+        if (C.buf === 'Error') {
+          clearAll();
+          return;
+        }
+        var start = calcSelStart, end = calcSelEnd;
+        if (start !== end) {
+          press('⌫');
+          return;
+        }
+        if (start >= C.buf.length) return;
+        if (C.fresh && C.expr) C.expr = '';
+        C.fresh = false;
+        var before = C.buf.slice(0, start);
+        var after = C.buf.slice(start);
+        var nextBuf = before + after.slice(1);
+        if (nextBuf === '' || (nextBuf === '-' && before === '' && after.slice(1) === '')) {
+          C.buf = '0';
+          C.fresh = true;
+          calcSelStart = calcSelEnd = 1;
         } else {
-          C.buf += prefix;
+          C.buf = nextBuf;
+          calcSelStart = calcSelEnd = start;
         }
       }
 
@@ -1884,10 +2197,11 @@
         'sin⁻¹': 'sin⁻¹(', 'cos⁻¹': 'cos⁻¹(', 'tan⁻¹': 'tan⁻¹(',
         'sinh': 'sinh(', 'cosh': 'cosh(', 'tanh': 'tanh(',
         'sinh⁻¹': 'sinh⁻¹(', 'cosh⁻¹': 'cosh⁻¹(', 'tanh⁻¹': 'tanh⁻¹(',
-        'log': 'log(', 'ln': 'ln(', '√': '√(', '∛': '∛(', '|x|': 'abs('
+        'log2': 'log2(', 'log': 'log(', 'ln': 'ln(', '√': '√(', '∛': '∛(', '|x|': 'abs('
       };
 
       function press(k) {
+        readCalcSelFromDom();
         C.errMsg = '';
         if (C.buf === 'Error') {
           clearAll();
@@ -1896,63 +2210,123 @@
 
         if (k === 'AC') { clearAll(); return; }
 
+        var start = calcSelStart;
+        var end = calcSelEnd;
+        var before = C.buf.slice(0, start);
+        var after = C.buf.slice(end);
+        var isFreshReplace = C.fresh && (C.buf === '0' || (start === C.buf.length && end === C.buf.length));
+
         if (k === '⌫') {
           if (C.fresh && C.expr) C.expr = '';
           C.fresh = false;
+          if (start !== end) {
+            var selDel = before + after;
+            if (selDel === '' || (selDel === '-' && after === '')) {
+              C.buf = '0';
+              C.fresh = true;
+              calcSelStart = calcSelEnd = 1;
+            } else {
+              C.buf = selDel;
+              calcSelStart = calcSelEnd = start;
+            }
+            return;
+          }
+          if (start === 0) return;
           for (var p = 0; p < ALL_PREFIXES.length; p++) {
             var pre = ALL_PREFIXES[p];
-            if (C.buf.endsWith(pre)) {
-              C.buf = C.buf.slice(0, -pre.length) || '0';
-              if (C.buf === '0') C.fresh = true;
+            if (before.endsWith(pre)) {
+              var nextPreBuf = before.slice(0, -pre.length) + after;
+              if (nextPreBuf === '') {
+                C.buf = '0';
+                C.fresh = true;
+                calcSelStart = calcSelEnd = 1;
+              } else {
+                C.buf = nextPreBuf;
+                calcSelStart = calcSelEnd = start - pre.length;
+              }
               return;
             }
           }
-          C.buf = (C.buf.length > 1 && !(C.buf.length === 2 && C.buf.charAt(0) === '-')) ? C.buf.slice(0, -1) : '0';
-          if (C.buf === '0') C.fresh = true;
+          var nextBuf = before.slice(0, -1) + after;
+          if (nextBuf === '' || (nextBuf === '-' && after === '')) {
+            C.buf = '0';
+            C.fresh = true;
+            calcSelStart = calcSelEnd = 1;
+          } else {
+            C.buf = nextBuf;
+            calcSelStart = calcSelEnd = start - 1;
+          }
           return;
         }
 
         if (/^[0-9]$/.test(k)) {
-          if (C.fresh) { C.buf = k; C.fresh = false; C.expr = ''; }
-          else if (C.buf === '0') { C.buf = k; }
-          else if (C.buf === '-0') { C.buf = '-' + k; }
-          else if (C.buf.length < 48) { C.buf += k; }
+          if (isFreshReplace) {
+            C.buf = k; C.fresh = false; C.expr = '';
+            calcSelStart = calcSelEnd = 1;
+          } else if (start === end && before === '0' && after === '') {
+            C.buf = k; C.fresh = false;
+            calcSelStart = calcSelEnd = 1;
+          } else if (start === end && before === '-0' && after === '') {
+            C.buf = '-' + k; C.fresh = false;
+            calcSelStart = calcSelEnd = 2;
+          } else if (before.length + after.length < 48) {
+            C.buf = before + k + after; C.fresh = false;
+            calcSelStart = calcSelEnd = start + 1;
+          }
           return;
         }
 
         if (k === '.') {
-          if (C.fresh) { C.buf = '0.'; C.fresh = false; C.expr = ''; return; }
-          // Check current trailing number segment for existing decimal point
-          var tailNum = C.buf.match(/(\d+\.?\d*)$/);
-          if (tailNum && tailNum[0].indexOf('.') >= 0) return;
-          if (endsWithOp(C.buf) || C.buf.endsWith('(')) C.buf += '0.';
-          else if (/[πe)!]$/.test(C.buf)) C.buf += '×0.';
-          else C.buf += '.';
+          if (isFreshReplace) {
+            C.buf = '0.'; C.fresh = false; C.expr = '';
+            calcSelStart = calcSelEnd = 2;
+            return;
+          }
+          var leftSeg = (before.match(/[\d.]+$/) || [''])[0];
+          var rightSeg = (after.match(/^[\d.]+/) || [''])[0];
+          if (leftSeg.indexOf('.') >= 0 || rightSeg.indexOf('.') >= 0) return;
+          var dotIns;
+          if (before === '' || endsWithOp(before) || before.endsWith('(')) dotIns = '0.';
+          else if (/[πe)!]$/.test(before)) dotIns = '×0.';
+          else dotIns = '.';
+          C.buf = before + dotIns + after;
+          C.fresh = false;
+          calcSelStart = calcSelEnd = start + dotIns.length;
           return;
         }
 
         if (k === 'π' || k === 'e') {
-          if (C.fresh || C.buf === '0') {
+          if (isFreshReplace || (C.buf === '0' && start === end)) {
             C.buf = k;
             C.fresh = false;
             if (C.expr) C.expr = '';
+            calcSelStart = calcSelEnd = 1;
           } else {
-            C.buf += k;
+            C.buf = before + k + after;
+            C.fresh = false;
+            calcSelStart = calcSelEnd = start + 1;
           }
           return;
         }
 
         if (k === '()' || k === '(' || k === ')') {
-          var openCount = (C.buf.match(/\(/g) || []).length;
-          var closeCount = (C.buf.match(/\)/g) || []).length;
-          var canClose = !C.fresh && openCount > closeCount && !C.buf.endsWith('(') && !endsWithOp(C.buf);
+          var openCount = (before.match(/\(/g) || []).length;
+          var closeCount = (before.match(/\)/g) || []).length;
+          var canClose = !isFreshReplace && openCount > closeCount && before !== '' && !before.endsWith('(') && !endsWithOp(before);
           if (k === '()') {
-            if (canClose) C.buf += ')';
-            else insertPrefix('(', false);
+            if (canClose) {
+              C.buf = before + ')' + after;
+              C.fresh = false;
+              calcSelStart = calcSelEnd = start + 1;
+            } else {
+              insertPrefixAt('(', false, start, end);
+            }
           } else if (k === '(') {
-            insertPrefix('(', false);
+            insertPrefixAt('(', false, start, end);
           } else if (canClose) {
-            C.buf += ')';
+            C.buf = before + ')' + after;
+            C.fresh = false;
+            calcSelStart = calcSelEnd = start + 1;
           }
           return;
         }
@@ -1961,20 +2335,32 @@
           if (C.buf === '0') return;
           if (/^-\d/.test(C.buf) && !/[+×÷^()]/.test(C.buf.slice(1)) && C.buf.slice(1).indexOf('−') < 0) {
             C.buf = C.buf.slice(1);
+            calcSelStart = calcSelEnd = Math.max(0, start - 1);
           } else if (/^\d/.test(C.buf) && !/[+−×÷^()]/.test(C.buf)) {
             C.buf = '-' + C.buf;
-          } else if (/\(-$/.test(C.buf)) {
-            C.buf = C.buf.slice(0, -2) || '0';
-          } else {
-            var mTail = C.buf.match(/\((-([0-9.πe]+))$/);
-            if (mTail) {
-              C.buf = C.buf.slice(0, -mTail[0].length) + mTail[2];
+            calcSelStart = calcSelEnd = start + 1;
+          } else if (/\(-$/.test(before)) {
+            var removed = before.slice(0, -2) + after;
+            if (removed === '') {
+              C.buf = '0';
+              calcSelStart = calcSelEnd = 1;
             } else {
-              var nTail = C.buf.match(/([0-9.πe]+)$/);
+              C.buf = removed;
+              calcSelStart = calcSelEnd = Math.max(0, start - 2);
+            }
+          } else {
+            var mTail = before.match(/\((-([0-9.πe]+))$/);
+            if (mTail) {
+              C.buf = before.slice(0, -mTail[0].length) + mTail[2] + after;
+              calcSelStart = calcSelEnd = start - 2;
+            } else {
+              var nTail = before.match(/([0-9.πe]+)$/);
               if (nTail) {
-                C.buf = C.buf.slice(0, -nTail[1].length) + '(-' + nTail[1];
+                C.buf = before.slice(0, -nTail[1].length) + '(-' + nTail[1] + after;
+                calcSelStart = calcSelEnd = start + 2;
               } else {
-                C.buf += '(-';
+                C.buf = before + '(-' + after;
+                calcSelStart = calcSelEnd = start + 2;
               }
             }
           }
@@ -1983,20 +2369,25 @@
         }
 
         if (PREFIX_KEY_MAP[k]) {
-          insertPrefix(PREFIX_KEY_MAP[k], false);
+          insertPrefixAt(PREFIX_KEY_MAP[k], false, start, end);
           return;
         }
 
-        if (k === '1/x') { insertPrefix('1/(', true); return; }
-        if (k === 'eˣ') { insertPrefix('e^(', false); return; }
-        if (k === '2ˣ') { insertPrefix('2^(', true); return; }
+        if (k === '1/x') { insertPrefixAt('1/(', true, start, end); return; }
+        if (k === 'eˣ') { insertPrefixAt('e^(', false, start, end); return; }
+        if (k === '2ˣ') { insertPrefixAt('2^(', true, start, end); return; }
 
         if (k === 'x²' || k === 'x³' || k === 'x!' || k === '!' || k === '%') {
           var suffix = (k === 'x²') ? '^2' : (k === 'x³') ? '^3' : (k === 'x!' || k === '!') ? '!' : '%';
-          if (C.buf === '0' && C.fresh) { C.buf = '0' + suffix; C.fresh = false; return; }
-          if (endsWithVal(C.buf)) {
-            C.buf += suffix;
+          if (C.buf === '0' && C.fresh) {
+            C.buf = '0' + suffix; C.fresh = false;
+            calcSelStart = calcSelEnd = C.buf.length;
+            return;
+          }
+          if (endsWithVal(before)) {
+            C.buf = before + suffix + after;
             C.fresh = false;
+            calcSelStart = calcSelEnd = start + suffix.length;
           }
           return;
         }
@@ -2004,10 +2395,15 @@
         if (k === '+' || k === '−' || k === '×' || k === '÷' || k === 'xʸ' || k === '^') {
           var opSym = (k === 'xʸ') ? '^' : k;
           if (C.fresh) { C.fresh = false; C.expr = ''; }
-          if (endsWithOp(C.buf)) {
-            C.buf = C.buf.slice(0, -1) + opSym;
-          } else if (!C.buf.endsWith('(')) {
-            C.buf += opSym;
+          if (start === end && endsWithOp(before)) {
+            C.buf = before.slice(0, -1) + opSym + after;
+            calcSelStart = calcSelEnd = start;
+          } else if (before === '' && opSym === '−') {
+            C.buf = '−' + after;
+            calcSelStart = calcSelEnd = 1;
+          } else if (before !== '' && !before.endsWith('(')) {
+            C.buf = before + opSym + after;
+            calcSelStart = calcSelEnd = start + 1;
           }
           return;
         }
@@ -2021,6 +2417,7 @@
               C.buf = 'Error';
               C.errMsg = res.msg;
               C.fresh = true;
+              calcSelStart = calcSelEnd = C.buf.length;
             } else {
               C.errMsg = res.msg;
             }
@@ -2029,10 +2426,11 @@
           C.expr = res.closed + ' =';
           C.buf = numToPlain(res.val);
           C.fresh = true;
+          calcSelStart = calcSelEnd = C.buf.length;
         }
       }
 
-      function updCalc() {
+      function updCalc(keepFocus) {
         var sub = C.errMsg || '';
         if (!sub && !C.fresh && C.buf !== '0' && /[+−×÷^!%πe()]/.test(C.buf)) {
           var preview = evaluateExpr(C.buf, sciDeg);
@@ -2042,6 +2440,7 @@
           }
         }
         show('Calc', C.expr, fmtDisplayExpr(C.buf), sub, '');
+        applyCalcDomSelection(!!keepFocus);
       }
 
       /* ---------- Units ---------- */
@@ -2133,7 +2532,7 @@
           row.className = 'rate';
           var a = document.createElement('span'); a.textContent = '1 USD =';
           var inp = document.createElement('input');
-          inp.id = 'rate-' + c; inp.setAttribute('inputmode', 'decimal'); inp.value = RATES[c];
+          inp.id = 'rate-' + c; inp.setAttribute('inputmode', 'none'); inp.value = RATES[c];
           inp.addEventListener('input', function () {
             var v = num(inp);
             if (v > 0) { RATES[c] = v; saveRates(); }
@@ -2160,16 +2559,6 @@
         var sqft = v * LAND[f];
         var result = sqft / LAND[t];
         show('Land', fmt(v, 4) + ' ' + f + ' = ' + fmt(result, 4) + ' ' + t, fmt(result, 4), '', '');
-      }
-
-      /* ---------- Container ---------- */
-      var LEN = { m: 1, cm: 0.01, ft: 0.3048, 'in': 0.0254 };
-      function updBox() {
-        var l = num($('bL')), b = num($('bB')), h = num($('bH')), u = $('bU').value;
-        if (!isFinite(l) || !isFinite(b) || !isFinite(h)) { show('Container', 'Enter a number', '—', '', 'Capacity'); return; }
-        var m3 = (l * LEN[u]) * (b * LEN[u]) * (h * LEN[u]);
-        var litres = m3 * 1000;
-        show('Container', fmt(l, 3) + ' × ' + fmt(b, 3) + ' × ' + fmt(h, 3) + ' ' + u + ' = ' + fmt(litres, 3) + ' litres', fmt(litres, 3), '', '');
       }
 
       /* ---------- Shop ---------- */
@@ -2202,30 +2591,308 @@
         }
       }
 
+      /* ---------- Electricity Bill ---------- */
+      var elecManualOverride = false;
+      function round2(n) {
+        return Math.round((n + (n >= 0 ? 1e-12 : -1e-12)) * 100) / 100;
+      }
+      function fmtRs(n) {
+        if (!isFinite(n)) return '—';
+        var r = round2(n);
+        if (r === 0) r = 0;
+        var s = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Math.abs(r));
+        return (r < 0 ? '-₹' : '₹') + s;
+      }
+      function numDef(el, def) {
+        var t = String(el.value).replace(/,/g, '').trim();
+        if (t === '') return def;
+        var v = parseFloat(t);
+        return isNaN(v) ? NaN : v;
+      }
+      function calcSlabEnergy(units) {
+        var rawEnergy;
+        if (units <= 200) {
+          rawEnergy = units * 2.35;
+        } else if (units <= 400) {
+          rawEnergy = (200 * 2.35) + ((units - 200) * 4.10);
+        } else {
+          rawEnergy = (200 * 2.35) + (200 * 4.10) + ((units - 400) * 4.50);
+        }
+        return round2(rawEnergy);
+      }
+      function calcElectricityBill(prev, curr, mf, load, adj) {
+        if (!isFinite(prev) || !isFinite(curr) || !isFinite(mf) || !isFinite(load) || !isFinite(adj)) {
+          return { ok: false, err: 'Enter valid numbers' };
+        }
+        if (curr < prev) {
+          return { ok: false, err: 'Current reading cannot be less than previous reading' };
+        }
+        if (mf <= 0) {
+          return { ok: false, err: 'Multiplying factor must be greater than 0' };
+        }
+        if (load < 0) {
+          return { ok: false, err: 'Contract load cannot be negative' };
+        }
+        var units = clean((curr - prev) * mf);
+        var energyCharges = calcSlabEnergy(units);
+        var electricityDuty = round2(energyCharges * 0.15);
+        var fixedCharges = round2(load * 13.00);
+        var totalBill = round2(energyCharges + electricityDuty + fixedCharges + adj);
+        return {
+          ok: true,
+          units: units,
+          energyCharges: energyCharges,
+          electricityDuty: electricityDuty,
+          fixedCharges: fixedCharges,
+          adjustments: round2(adj),
+          totalBill: totalBill
+        };
+      }
+      function syncUnitSizer() {
+        var u = $('ebUnits');
+        if (u && u.parentElement && u.parentElement.classList && u.parentElement.classList.contains('cell-wrap')) {
+          u.parentElement.setAttribute('data-val', u.value || u.placeholder || '0');
+        }
+      }
+      function setCellVal(id, valStr, autoZero) {
+        var el = $(id);
+        if (!el) return;
+        el.value = valStr;
+        if (autoZero) el.setAttribute('data-auto', '1');
+        else el.removeAttribute('data-auto');
+      }
+      function setElecError(msg) {
+        var errEl = $('eErr');
+        var totalEl = $('ebTotal');
+        if (errEl) { errEl.textContent = msg; errEl.hidden = false; }
+        if (totalEl) totalEl.textContent = '—';
+        show('Electricity Bill', msg, 'Error', '', '');
+      }
+      function setElecSuccess(units, energy, duty, fixed, adj) {
+        var errEl = $('eErr');
+        var totalEl = $('ebTotal');
+        var total = round2(energy + duty + fixed + adj);
+        if (errEl) { errEl.textContent = ''; errEl.hidden = true; }
+        if (totalEl) totalEl.textContent = fmtRs(total);
+        show(
+          'Electricity Bill',
+          fmt(units, 2) + ' kWh · Total Payable Bill',
+          fmtRs(total),
+          '',
+          ''
+        );
+      }
+      function updElec(keepFocus, sourceId) {
+        syncUnitSizer();
+        if (sourceId === 'ebUnits') {
+          elecManualOverride = true;
+          var uVal = num($('ebUnits'));
+          if (!isFinite(uVal)) { setElecError('Enter valid numbers'); return; }
+          if (uVal < 0) { setElecError('Billed units cannot be negative'); return; }
+          var eCalc = calcSlabEnergy(uVal);
+          var dCalc = round2(eCalc * 0.15);
+          setCellVal('ebEnergy', eCalc.toFixed(2), eCalc === 0);
+          setCellVal('ebDuty', dCalc.toFixed(2), dCalc === 0);
+          var fCur = num($('ebFixed'));
+          var aCur = num($('ebAdj'));
+          if (!isFinite(fCur) || !isFinite(aCur)) { setElecError('Enter valid numbers'); return; }
+          if (fCur < 0) { setElecError('Charges cannot be negative'); return; }
+          setElecSuccess(uVal, eCalc, dCalc, fCur, aCur);
+          return;
+        }
+        if (sourceId === 'ebEnergy' || sourceId === 'ebDuty' || sourceId === 'ebFixed' || sourceId === 'ebAdj') {
+          elecManualOverride = true;
+          if (sourceId === 'ebAdj' && $('eAdj')) {
+            var adjRaw = $('ebAdj').value;
+            if ($('eAdj').value !== adjRaw) $('eAdj').value = adjRaw;
+          }
+          var uCur = num($('ebUnits'));
+          var enCur = num($('ebEnergy'));
+          var duCur = num($('ebDuty'));
+          var fxCur = num($('ebFixed'));
+          var adCur = num($('ebAdj'));
+          if (!isFinite(uCur) || !isFinite(enCur) || !isFinite(duCur) || !isFinite(fxCur) || !isFinite(adCur)) {
+            setElecError('Enter valid numbers');
+            return;
+          }
+          if (uCur < 0 || enCur < 0 || duCur < 0 || fxCur < 0) {
+            setElecError('Charges cannot be negative');
+            return;
+          }
+          setElecSuccess(uCur, enCur, duCur, fxCur, adCur);
+          return;
+        }
+        if (sourceId === 'eLoad') {
+          var loadVal = numDef($('eLoad'), 1);
+          if (!isFinite(loadVal)) { setElecError('Enter valid numbers'); return; }
+          if (loadVal < 0) { setElecError('Contract load cannot be negative'); return; }
+          var fxNew = round2(loadVal * 13.00);
+          setCellVal('ebFixed', fxNew.toFixed(2), fxNew === 0);
+          if (elecManualOverride) {
+            var uM = num($('ebUnits'));
+            var enM = num($('ebEnergy'));
+            var duM = num($('ebDuty'));
+            var adM = num($('ebAdj'));
+            if (!isFinite(uM) || !isFinite(enM) || !isFinite(duM) || !isFinite(adM)) { setElecError('Enter valid numbers'); return; }
+            if (uM < 0 || enM < 0 || duM < 0) { setElecError('Charges cannot be negative'); return; }
+            setElecSuccess(uM, enM, duM, fxNew, adM);
+            return;
+          }
+        }
+        if (sourceId === 'eAdj') {
+          var adjVal = numDef($('eAdj'), 0);
+          if (!isFinite(adjVal)) { setElecError('Enter valid numbers'); return; }
+          var adjR = round2(adjVal);
+          setCellVal('ebAdj', adjR.toFixed(2), adjR === 0);
+          if (elecManualOverride) {
+            var uA = num($('ebUnits'));
+            var enA = num($('ebEnergy'));
+            var duA = num($('ebDuty'));
+            var fxA = num($('ebFixed'));
+            if (!isFinite(uA) || !isFinite(enA) || !isFinite(duA) || !isFinite(fxA)) { setElecError('Enter valid numbers'); return; }
+            if (uA < 0 || enA < 0 || duA < 0 || fxA < 0) { setElecError('Charges cannot be negative'); return; }
+            setElecSuccess(uA, enA, duA, fxA, adjR);
+            return;
+          }
+        }
+        if (!sourceId && elecManualOverride) {
+          var uKeep = num($('ebUnits'));
+          var enKeep = num($('ebEnergy'));
+          var duKeep = num($('ebDuty'));
+          var fxKeep = num($('ebFixed'));
+          var adKeep = num($('ebAdj'));
+          if (!isFinite(uKeep) || !isFinite(enKeep) || !isFinite(duKeep) || !isFinite(fxKeep) || !isFinite(adKeep)) {
+            setElecError('Enter valid numbers');
+            return;
+          }
+          if (uKeep < 0 || enKeep < 0 || duKeep < 0 || fxKeep < 0) {
+            setElecError('Charges cannot be negative');
+            return;
+          }
+          setElecSuccess(uKeep, enKeep, duKeep, fxKeep, adKeep);
+          return;
+        }
+        if (sourceId === 'ePrev' || sourceId === 'eCurr' || sourceId === 'eMf' || sourceId === 'reset') {
+          elecManualOverride = false;
+        }
+        var prev = num($('ePrev'));
+        var curr = num($('eCurr'));
+        var mf = numDef($('eMf'), 1);
+        var load = numDef($('eLoad'), 1);
+        var adj = numDef($('eAdj'), 0);
+        var res = calcElectricityBill(prev, curr, mf, load, adj);
+        if (!res.ok) {
+          setElecError(res.err);
+          return;
+        }
+        setCellVal('ebUnits', String(res.units), false);
+        syncUnitSizer();
+        setCellVal('ebEnergy', res.energyCharges.toFixed(2), res.energyCharges === 0);
+        setCellVal('ebDuty', res.electricityDuty.toFixed(2), res.electricityDuty === 0);
+        setCellVal('ebFixed', res.fixedCharges.toFixed(2), false);
+        setCellVal('ebAdj', res.adjustments.toFixed(2), res.adjustments === 0);
+        setElecSuccess(res.units, res.energyCharges, res.electricityDuty, res.fixedCharges, res.adjustments);
+      }
+
       /* ---------- Modes & Sub-page ---------- */
-      var TOOLS = ['units', 'cur', 'land', 'box', 'shop'];
-      var UPDATERS = { calc: updCalc, units: updUnits, cur: updCur, land: updLand, box: updBox, shop: updShop };
+      var TOOLS = ['units', 'cur', 'land', 'shop', 'elec'];
+      var UPDATERS = { calc: updCalc, units: updUnits, cur: updCur, land: updLand, shop: updShop, elec: updElec };
       var mode = 'calc';
       var lastTool = 'units';
       var activeConverterInput = null;
-      function update() { UPDATERS[mode](); }
-      function setActiveConverterInput(input) {
+      function update(keepFocus, sourceId) { UPDATERS[mode](keepFocus, sourceId); }
+      function setActiveConverterInput(input, moveToEnd) {
         if (!input) return;
         if (activeConverterInput) activeConverterInput.classList.remove('active-converter-input');
         activeConverterInput = input;
         activeConverterInput.classList.add('active-converter-input');
-        if (typeof input.focus === 'function') input.focus();
+        if (document.activeElement !== input && typeof input.focus === 'function') {
+          input.focus({ preventScroll: true });
+        }
+        if (moveToEnd && typeof input.setSelectionRange === 'function') {
+          var len = input.value.length;
+          input.setSelectionRange(len, len);
+        }
       }
       function applyConverterKey(key) {
         var input = activeConverterInput;
         if (!input) return;
-        if (key === 'AC') input.value = '';
-        else if (key === '⌫') input.value = input.value.slice(0, -1);
-        else if (key === '±') input.value = input.value ? String(-num(input)) : '-';
-        else if (key === '.') {
-          if (!input.value.includes('.')) input.value += input.value ? '.' : '0.';
+        var val = input.value;
+        var isAutoZero = input.getAttribute('data-auto') === '1' && val === '0.00';
+        var start = typeof input.selectionStart === 'number' ? input.selectionStart : val.length;
+        var end = typeof input.selectionEnd === 'number' ? input.selectionEnd : val.length;
+        var before = val.slice(0, start);
+        var after = val.slice(end);
+        var nextVal = val;
+        var nextPos = start;
+
+        if (key === 'AC') {
+          nextVal = '';
+          nextPos = 0;
+        } else if (key === '⌫') {
+          if (start !== end) {
+            nextVal = before + after;
+            nextPos = start;
+          } else if (start > 0) {
+            nextVal = before.slice(0, -1) + after;
+            nextPos = start - 1;
+          }
+        } else if (key === '±') {
+          if (isAutoZero && start === end && start === val.length) {
+            nextVal = '-';
+            nextPos = 1;
+          } else if (val === '') {
+            nextVal = '-';
+            nextPos = 1;
+          } else if (val === '-') {
+            nextVal = '';
+            nextPos = 0;
+          } else if (val.charAt(0) === '-') {
+            nextVal = val.slice(1);
+            nextPos = Math.max(0, start - 1);
+          } else {
+            nextVal = '-' + val;
+            nextPos = start + 1;
+          }
+        } else if (key === '.') {
+          if (isAutoZero && start === end && start === val.length) {
+            nextVal = '0.';
+            nextPos = 2;
+          } else if ((before + after).indexOf('.') < 0) {
+            if (before === '' && after === '') {
+              nextVal = '0.';
+              nextPos = 2;
+            } else if (before === '-' && after === '') {
+              nextVal = '-0.';
+              nextPos = 3;
+            } else {
+              nextVal = before + '.' + after;
+              nextPos = start + 1;
+            }
+          }
         } else if (/^[0-9]$/.test(key)) {
-          input.value = input.value === '0' ? key : input.value + key;
+          if (isAutoZero && start === end && start === val.length) {
+            nextVal = key;
+            nextPos = 1;
+          } else if (start === end && before === '0' && after === '') {
+            nextVal = key;
+            nextPos = 1;
+          } else if (start === end && before === '-0' && after === '') {
+            nextVal = '-' + key;
+            nextPos = 2;
+          } else {
+            nextVal = before + key + after;
+            nextPos = start + 1;
+          }
+        }
+
+        input.removeAttribute('data-auto');
+        input.value = nextVal;
+        if (document.activeElement !== input && typeof input.focus === 'function') {
+          input.focus({ preventScroll: true });
+        }
+        if (typeof input.setSelectionRange === 'function') {
+          input.setSelectionRange(nextPos, nextPos);
         }
         input.dispatchEvent(new Event('input', { bubbles: true }));
       }
@@ -2254,13 +2921,14 @@
         $('sci-btn').setAttribute('aria-pressed', sciOpen ? 'true' : 'false');
         $('sci-btn').setAttribute('aria-label', sciOpen ? 'Switch to standard calculator' : 'Switch to scientific calculator');
         syncDegBtns();
-        update();
+        update(mode === 'calc');
       }
       function setMode(m) {
         mode = m;
         var inTools = m !== 'calc';
         if (inTools) lastTool = m;
         document.querySelector('.device').classList.toggle('in-tools', inTools);
+        document.querySelector('.device').classList.toggle('in-elec', m === 'elec');
         $('p-calc').hidden = inTools;
         $('sci-panel').hidden = inTools || !sciOpen;
         $('converter-ac').hidden = !inTools;
@@ -2269,6 +2937,11 @@
         $('tool-keypad').hidden = !inTools;
         $('scale-btn').setAttribute('aria-pressed', m === 'units' ? 'true' : 'false');
         $('scale-btn').setAttribute('aria-label', inTools ? 'Close converter tools' : 'Open Temperature converter');
+        var lcdValEl = $('lcdVal');
+        if (lcdValEl) {
+          lcdValEl.readOnly = inTools;
+          lcdValEl.tabIndex = inTools ? -1 : 0;
+        }
         syncDegBtns();
         TOOLS.forEach(function (x) {
           $('p-' + x).hidden = x !== m;
@@ -2285,21 +2958,64 @@
           }
         });
         if (m === 'cur') fetchLiveRates();
-        update();
         if (inTools) {
+          update(false);
           var defaultInputId = m === 'units' ? 'uVal' :
             m === 'cur' ? 'cAmt' :
               m === 'land' ? 'lVal' :
-                m === 'box' ? 'bL' :
-                  m === 'shop' ? 'sKg' : null;
-          setActiveConverterInput(defaultInputId ? $(defaultInputId) : null);
-        } else if (activeConverterInput) {
-          activeConverterInput.classList.remove('active-converter-input');
-          activeConverterInput = null;
+                m === 'shop' ? 'sKg' :
+                  m === 'elec' ? 'ePrev' : null;
+          setActiveConverterInput(defaultInputId ? $(defaultInputId) : null, true);
+        } else {
+          if (activeConverterInput) {
+            activeConverterInput.classList.remove('active-converter-input');
+            activeConverterInput = null;
+          }
+          update(true);
         }
       }
 
       /* ---------- Events ---------- */
+      document.addEventListener('mousedown', function (e) {
+        if (e.target.closest('.key, .sci-key, #del-btn, #sci-btn, .tool-key, #converter-ac')) {
+          e.preventDefault();
+        }
+      });
+      document.querySelector('.lcd').addEventListener('click', function (e) {
+        if (mode === 'calc' && e.target !== $('lcdVal')) {
+          applyCalcDomSelection(true);
+        }
+      });
+      document.addEventListener('selectionchange', function () {
+        if (syncingCalcSelection) return;
+        if (mode === 'calc' && document.activeElement === $('lcdVal')) {
+          var el = $('lcdVal');
+          if (el.selectionStart === el.selectionEnd && el.selectionStart > 0 && el.value.charAt(el.selectionStart - 1) === ',') {
+            syncingCalcSelection = true;
+            try {
+              el.setSelectionRange(el.selectionStart - 1, el.selectionStart - 1);
+            } finally {
+              syncingCalcSelection = false;
+            }
+          }
+          readCalcSelFromDom();
+        }
+      });
+      $('lcdVal').addEventListener('input', function () {
+        if (mode !== 'calc') return;
+        var el = $('lcdVal');
+        var rawPos = displayToRawIndex(el.value, el.selectionStart || 0);
+        var rawVal = el.value.replace(/,/g, '').replace(/\n/g, '');
+        if (rawVal === '') {
+          clearAll();
+        } else {
+          C.buf = rawVal;
+          C.fresh = false;
+          C.errMsg = '';
+          calcSelStart = calcSelEnd = Math.min(rawPos, C.buf.length);
+        }
+        updCalc(true);
+      });
       $('scale-btn').addEventListener('click', function () {
         setMode(mode === 'units' ? 'calc' : 'units');
       });
@@ -2316,7 +3032,8 @@
         if (sb) {
           var action = sb.getAttribute('data-sci');
           if (action === 'inv') setSciPage(!sciInv);
-          else if (action === 'deg') { sciDeg = !sciDeg; syncDegBtns(); update(); }
+          else if (action === 'deg') { sciDeg = !sciDeg; syncDegBtns(); update(mode === 'calc'); }
+          if (mode === 'calc') applyCalcDomSelection(true);
           return;
         }
         var converterAction = e.target.closest('[data-converter-key]');
@@ -2337,7 +3054,7 @@
             return;
           }
           press(k.getAttribute('data-k'));
-          update();
+          update(true);
           return;
         }
         var tab = e.target.closest('[data-mode]');
@@ -2351,18 +3068,20 @@
         }
       });
       document.addEventListener('input', function (e) {
+        if (e.target.id === 'lcdVal') return;
         var id = e.target.id;
+        if (e.target.removeAttribute) e.target.removeAttribute('data-auto');
         if (id === 'uCat') setUnitCat();
-        update();
+        update(false, id);
       });
       document.addEventListener('focusin', function (e) {
         if (mode !== 'calc' && e.target && e.target.tagName === 'INPUT') {
-          setActiveConverterInput(e.target);
+          setActiveConverterInput(e.target, false);
         }
       });
       document.addEventListener('click', function (e) {
         if (mode !== 'calc' && e.target && e.target.tagName === 'INPUT') {
-          setActiveConverterInput(e.target);
+          setActiveConverterInput(e.target, false);
         }
       });
       $('rateReset').addEventListener('click', function () {
@@ -2402,6 +3121,58 @@
           if (converterKey) {
             e.preventDefault();
             applyConverterKey(converterKey);
+          } else if (e.target && e.target.tagName === 'INPUT' && e.key.length === 1 && !/^[0-9.\-,]$/.test(e.key)) {
+            e.preventDefault();
+          }
+          return;
+        }
+        var el = $('lcdVal');
+        if (e.target === el) {
+          if (e.key === 'ArrowRight' && !e.shiftKey && el.selectionStart === el.selectionEnd) {
+            var pr = el.selectionStart;
+            if (el.value.charAt(pr) === ',') {
+              e.preventDefault();
+              var npr = Math.min(el.value.length, pr + 2);
+              el.setSelectionRange(npr, npr);
+              readCalcSelFromDom();
+              return;
+            }
+          }
+          if (e.key === 'ArrowLeft' && !e.shiftKey && el.selectionStart === el.selectionEnd) {
+            var pl = el.selectionStart;
+            if (pl >= 2 && el.value.charAt(pl - 2) === ',') {
+              e.preventDefault();
+              var npl = pl - 2;
+              el.setSelectionRange(npl, npl);
+              readCalcSelFromDom();
+              return;
+            }
+            if (pl >= 1 && el.value.charAt(pl - 1) === ',') {
+              e.preventDefault();
+              var npl2 = Math.max(0, pl - 2);
+              el.setSelectionRange(npl2, npl2);
+              readCalcSelFromDom();
+              return;
+            }
+          }
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'Home' || e.key === 'End' || e.key === 'Tab' || e.key === 'Shift') {
+            return;
+          }
+          if (e.key === 'Delete') {
+            e.preventDefault();
+            pressForwardDelete();
+            updCalc(true);
+            return;
+          }
+          var lk = /^[0-9]$/.test(e.key) ? e.key : KEYMAP[e.key];
+          if (lk) {
+            e.preventDefault();
+            press(lk);
+            updCalc(true);
+            return;
+          }
+          if (e.key.length === 1) {
+            e.preventDefault();
           }
           return;
         }
@@ -2411,17 +3182,22 @@
         var k = /^[0-9]$/.test(e.key) ? e.key : KEYMAP[e.key];
         if (!k) return;
         e.preventDefault();
-        press(k); update();
+        press(k); update(true);
       });
 
       if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function () { }); }
 
       /* ---------- Init & Lifecycle ---------- */
       function resetAll() {
-        ['uVal', 'cAmt', 'lVal', 'bL', 'bB', 'bH', 'sKg', 'sG', 'sMoney'].forEach(function (id) {
+        ['uVal', 'cAmt', 'lVal', 'sKg', 'sG', 'sMoney', 'ePrev', 'eCurr'].forEach(function (id) {
           var el = $(id);
           if (el) el.value = '';
         });
+        if ($('eMf')) $('eMf').value = '1';
+        if ($('eLoad')) $('eLoad').value = '1';
+        if ($('eAdj')) $('eAdj').value = '0';
+        elecManualOverride = false;
+        updElec(false, 'reset');
         clearAll();
         lastTool = 'units';
         sciDeg = true;
@@ -2434,9 +3210,7 @@
         fill($('cTo'), CODES, 'INR');
         fill($('lFrom'), Object.keys(LAND), 'Acre');
         fill($('lTo'), Object.keys(LAND), 'Kanal');
-        fill($('bU'), Object.keys(LEN), 'm');
         setMode('calc');
-        update();
       }
 
       buildRates();
@@ -2454,7 +3228,7 @@
       window.addEventListener('focus', resetAll);
       window.addEventListener('pageshow', resetAll);
       document.addEventListener('resume', resetAll);
-      window.addEventListener('resize', update);
+      window.addEventListener('resize', function () { update(false); });
     })();
   </script>
 </body>
