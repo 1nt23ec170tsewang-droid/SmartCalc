@@ -45,6 +45,14 @@ A sleek, all-in-one calculator web app designed for everyday and scientific calc
 - **Weight for a budget** — Enter price/kg and budget → get how much you can buy
 - Shows step-by-step formula breakdown
 
+### ⚡ Electricity Bill Calculator
+- Calculates billed units from meter readings or accepts units directly
+- Editable default energy rate: **₹2.35 per unit**
+- Editable default electricity duty rate: **15% of energy charges**
+- Editable fixed charges default to **₹13.00**; adjustments default to **₹0.00**
+- At 0 billed units, shows ₹2.35 for energy charges and 15% duty while keeping the total at ₹13.00 (plus any adjustment)
+- For nonzero units, calculates energy charges, duty, and the live payable total; **AC** restores the defaults
+
 ---
 
 ## 🎨 Design
