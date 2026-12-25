@@ -35,11 +35,6 @@ A sleek, all-in-one calculator web app designed for everyday and scientific calc
 - South Asian land units with accurate conversion factors
 - Reference: 1 Acre = 8 Kanal, 1 Kanal = 20 Marla = 5,445 sq ft
 
-### 📦 Container / Volume Calculator
-- Calculate capacity from Length × Breadth × Height
-- Supports metres, centimetres, feet, and inches
-- Output in litres
-
 ### 🛒 Shop Price Calculator
 - **Price for a weight** — Enter price/kg and weight in grams → get total cost
 - **Weight for a budget** — Enter price/kg and budget → get how much you can buy
