@@ -156,14 +156,6 @@
       flex-shrink: 0
     }
 
-    .brand h1 {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: .2em;
-      text-transform: uppercase
-    }
-
     .brand span {
       font-size: 12px;
       color: var(--ink-soft)
@@ -325,12 +317,11 @@
 
     .calc-toolbar {
       display: flex;
-      justify-content: space-between;
+      justify-content: flex-end;
       align-items: center;
       width: 100%;
       height: 15dvh;
       padding: 4px 12px 2px;
-      border-bottom: 1px solid var(--line);
       flex-shrink: 0;
     }
 
@@ -342,7 +333,8 @@
 
     .toolbar-right {
       display: flex;
-      align-items: center
+      align-items: center;
+      gap: 8px
     }
 
     .tool-icon-btn.del-btn {
@@ -389,6 +381,114 @@
       background: rgba(34, 197, 94, .12)
     }
 
+    .history-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: block;
+      background: transparent
+    }
+
+    .history-panel {
+      position: absolute;
+      top: var(--history-drawer-top, 48px);
+      left: var(--history-drawer-left, 0px);
+      display: flex;
+      flex-direction: column;
+      width: var(--history-drawer-width, min(100vw, 440px));
+      max-height: min(78dvh, calc(100dvh - var(--history-drawer-top, 48px) - 8px));
+      padding: 14px;
+      border: 1px solid var(--shell-edge);
+      border-radius: 0 0 16px 16px;
+      background: var(--shell);
+      color: var(--ink);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, .18);
+      transform-origin: top;
+      animation: history-drawer-drop 180ms ease-out both
+    }
+
+    @keyframes history-drawer-drop {
+      from {
+        opacity: 0;
+        transform: translateY(-10px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    .history-header,
+    .history-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px
+    }
+
+    .history-header {
+      margin-bottom: 10px
+    }
+
+    .history-header h2 {
+      margin: 0;
+      font-size: 16px
+    }
+
+    .history-list {
+      display: grid;
+      gap: 6px;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none
+    }
+
+    .history-list::-webkit-scrollbar {
+      display: none
+    }
+
+    .history-entry {
+      display: grid;
+      gap: 3px;
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--cell);
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer
+    }
+
+    .history-entry-input {
+      overflow-wrap: anywhere;
+      font: 400 12px var(--font-num);
+      color: var(--ink-soft)
+    }
+
+    .history-entry-result {
+      overflow-wrap: anywhere;
+      font: 500 15px var(--font-num)
+    }
+
+    .history-empty,
+    .history-status {
+      margin: 8px 0;
+      font-size: 12px;
+      color: var(--ink-soft)
+    }
+
+    .history-footer {
+      margin-top: 8px
+    }
+
+    .history-footer .btn {
+      flex: 0 0 auto
+    }
+
     /* Calculator keys - 5x4 grid fills full lower space and compresses cleanly in sci mode */
     .pad {
       flex: 1 1 0;
@@ -415,6 +515,7 @@
       background-color: rgb(240, 233, 233);
       color: #1A1A1A;
       transition: 0.2s;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, .12);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -532,11 +633,6 @@
         background: rgba(74, 222, 128, .14)
       }
 
-      :root:not([data-theme="light"]) .tool-key {
-        background-color: #2C3E47;
-        color: #E7EFF1
-      }
-
       :root:not([data-theme="light"]) .key {
         background-color: #2C3E47;
         color: #E7EFF1
@@ -609,11 +705,6 @@
       background: rgba(74, 222, 128, .14)
     }
 
-    :root[data-theme="dark"] .tool-key {
-      background-color: #2C3E47;
-      color: #E7EFF1
-    }
-
     :root[data-theme="dark"] .key {
       background-color: #2C3E47;
       color: #E7EFF1
@@ -678,6 +769,12 @@
     :root[data-theme="dark"] .sci-key.inv-btn.active {
       background-color: #22C55E;
       color: #FFFFFF
+    }
+
+    #p-calc .key:not(.eq),
+    #p-calc .key:not(.eq):hover,
+    #p-calc .key:not(.eq):active {
+      background-color: #FFFFFF
     }
 
     /* Fields */
@@ -1033,8 +1130,7 @@
       padding-block: 0
     }
 
-    .device.in-tools #tool-controls,
-    .device.in-tools #tool-keypad {
+    .device.in-tools #tool-controls {
       display: none
     }
 
@@ -1051,7 +1147,12 @@
     .device.in-tools.in-elec #tool-controls {
       max-height: 37dvh;
       overflow-y: auto;
-      -webkit-overflow-scrolling: touch
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none
+    }
+
+    .device.in-tools.in-elec #tool-controls::-webkit-scrollbar {
+      display: none
     }
 
     #p-elec {
@@ -1083,13 +1184,17 @@
       font-size: 15px
     }
 
+    #p-elec input:disabled {
+      opacity: .55
+    }
+
     #p-elec .cells {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px
     }
 
     #p-elec .cell {
-      padding: 6px 8px
+      padding: 4px 6px
     }
 
     #p-elec .cell b {
@@ -1226,40 +1331,13 @@
 
     .device.in-tools .subpage {
       flex: 0 0 auto;
+      order: 1;
       overflow: hidden;
       padding-bottom: 4px
     }
 
-    .device.in-tools #tool-keypad {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      grid-template-rows: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-      flex: 1 1 0;
-      min-height: 0;
-      max-height: 100%;
-      overflow: hidden;
-      padding: 2px 0 4px
-    }
-
-    .tool-key {
-      width: min(100%, 70px);
-      height: min(100%, 62px);
-      aspect-ratio: 1;
-      justify-self: center;
-      align-self: center;
-      min-width: 0;
-      min-height: 0;
-      border: 1px solid var(--line);
-      border-radius: 50%;
-      background-color: rgb(240, 233, 233);
-      color: var(--ink);
-      font: 400 18px var(--font-num)
-    }
-
-    .tool-key:active {
-      background: var(--cell);
-      transform: scale(.97)
+    .device.in-tools #p-calc {
+      order: 2
     }
 
     .device.in-tools #tool-controls .field {
@@ -1344,10 +1422,6 @@
       gap: 10px
     }
 
-    .device.in-tools #converter-ac {
-      display: inline-flex
-    }
-
     .device.in-tools .lcd {
       flex: 0 0 72px;
       min-height: 72px;
@@ -1373,50 +1447,25 @@
       min-height: 0
     }
 
-    .device.in-tools #tool-keypad {
-      flex: 1 1 0;
-      min-height: 0;
-      width: 100%;
-      max-width: none;
-      margin: 0;
-      grid-template-columns: repeat(4, 1fr);
-      grid-template-rows: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-      padding: 2px 0 4px
-    }
-
-    .device.in-tools #tool-keypad .tool-key {
-      width: min(100%, 64px);
-      height: min(100%, 64px);
-      aspect-ratio: 1 / 1;
-      border-radius: 50%
-    }
   </style>
 </head>
 
 <body>
   <main class="device">
     <header class="brand">
-      <div style="display:flex;align-items:center;gap:10px">
-        <img src="icon-192.png" alt="SmartCalc" width="32" height="32" style="display:block;border-radius:7px">
-        <h1 style="line-height:1">SmartCalc</h1>
-      </div>
-      <span id="headerDeg" class="header-deg" hidden>DEG</span>
-    </header>
-
-    <div id="tool-controls" hidden></div>
-
-    <section class="lcd" role="status" aria-live="polite" aria-atomic="true">
-      <div class="lcd-meta"><span id="lcdMode"></span><span id="lcdTag"></span></div>
-      <div class="lcd-expr" id="lcdExpr"></div>
-      <textarea class="lcd-val" id="lcdVal" rows="1" inputmode="none" autocomplete="off" autocorrect="off"
-        autocapitalize="off" spellcheck="false" aria-label="Calculator display">0</textarea>
-      <div class="lcd-sub" id="lcdSub"></div>
-    </section>
-
-    <!-- Toolbar at the bottom of the display area -->
-    <div class="calc-toolbar" id="calcToolbar">
       <div class="toolbar-left">
+        <button class="tool-icon-btn" id="history-btn" type="button" aria-label="Open calculation history"
+          title="History" aria-haspopup="dialog" aria-expanded="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"></path>
+            <path d="M3 3v5h5"></path>
+            <path d="M12 7v5l3 2"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="toolbar-right">
+        <span id="headerDeg" class="header-deg" hidden>DEG</span>
         <button class="tool-icon-btn" id="scale-btn" type="button" aria-label="Toggle Units converter"
           aria-pressed="false" title="Units converter">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -1452,9 +1501,21 @@
           </svg>
         </button>
       </div>
+    </header>
+
+    <div id="tool-controls" hidden></div>
+
+    <section class="lcd" role="status" aria-live="polite" aria-atomic="true">
+      <div class="lcd-meta"><span id="lcdMode"></span><span id="lcdTag"></span></div>
+      <div class="lcd-expr" id="lcdExpr"></div>
+      <textarea class="lcd-val" id="lcdVal" rows="1" inputmode="none" autocomplete="off" autocorrect="off"
+        autocapitalize="off" spellcheck="false" aria-label="Calculator display">0</textarea>
+      <div class="lcd-sub" id="lcdSub"></div>
+    </section>
+
+    <!-- Toolbar at the bottom of the display area -->
+    <div class="calc-toolbar" id="calcToolbar">
       <div class="toolbar-right">
-        <button class="tool-icon-btn del-btn" id="converter-ac" type="button" data-converter-key="AC"
-          aria-label="Clear converter input" title="Clear" hidden>AC</button>
         <button class="tool-icon-btn del-btn" id="del-btn" data-k="⌫" type="button" aria-label="Backspace"
           title="Delete">⌫</button>
       </div>
@@ -1517,20 +1578,20 @@
         <button class="key fn" data-k="()" aria-label="Parentheses">( )</button>
         <button class="key fn" data-k="%" aria-label="Percent">%</button>
         <button class="key op" data-k="÷" aria-label="Divide">÷</button>
-        <button class="key" data-k="7">7</button>
-        <button class="key" data-k="8">8</button>
-        <button class="key" data-k="9">9</button>
+        <button class="key num-key" data-k="7">7</button>
+        <button class="key num-key" data-k="8">8</button>
+        <button class="key num-key" data-k="9">9</button>
         <button class="key op" data-k="×" aria-label="Multiply">×</button>
-        <button class="key" data-k="4">4</button>
-        <button class="key" data-k="5">5</button>
-        <button class="key" data-k="6">6</button>
+        <button class="key num-key" data-k="4">4</button>
+        <button class="key num-key" data-k="5">5</button>
+        <button class="key num-key" data-k="6">6</button>
         <button class="key op" data-k="−" aria-label="Subtract">−</button>
-        <button class="key" data-k="1">1</button>
-        <button class="key" data-k="2">2</button>
-        <button class="key" data-k="3">3</button>
+        <button class="key num-key" data-k="1">1</button>
+        <button class="key num-key" data-k="2">2</button>
+        <button class="key num-key" data-k="3">3</button>
         <button class="key op" data-k="+" aria-label="Add">+</button>
         <button class="key fn" data-k="±" aria-label="Plus or minus">±</button>
-        <button class="key" data-k="0">0</button>
+        <button class="key num-key" data-k="0">0</button>
         <button class="key" data-k=".">.</button>
         <button class="key eq" data-k="=" aria-label="Equals">=</button>
       </div>
@@ -1623,19 +1684,30 @@
             <label class="field"><span>Adjustments (₹)</span><input id="eAdj" inputmode="none" placeholder="0.0"
                 autocomplete="off"></label>
           </div>
+          <div class="card">
+            <h2>Slab Rates, Limits & Duty</h2>
+            <div class="elec-row-3">
+              <label class="field"><span>Slab 1 (₹/unit)</span><input id="ebRate1" inputmode="none" value="2.35"
+                  autocomplete="off" aria-label="Slab 1 rate"></label>
+              <label class="field"><span>Slab 2 (₹/unit)</span><input id="ebRate2" inputmode="none" value="4.10"
+                  autocomplete="off" aria-label="Slab 2 rate"></label>
+              <label class="field"><span>Slab 3 (₹/unit)</span><input id="ebRate3" inputmode="none" value="4.50"
+                  autocomplete="off" aria-label="Slab 3 rate"></label>
+              <label class="field"><span>Limit 1 (units)</span><input id="ebLimit1" inputmode="none" value="200"
+                  autocomplete="off" aria-label="First slab cutoff"></label>
+              <label class="field"><span>Limit 2 (units)</span><input id="ebLimit2" inputmode="none" value="400"
+                  autocomplete="off" aria-label="Second slab cutoff"></label>
+              <label class="field"><span>Duty (%)</span><input id="ebDutyRate" inputmode="none" value="15"
+                  autocomplete="off" aria-label="Electricity duty percentage"></label>
+            </div>
+          </div>
           <p class="elec-err" id="eErr" role="alert" hidden></p>
+          <input id="ebEnergy" type="hidden" value="0">
+          <input id="ebDuty" type="hidden" value="0">
           <div class="cells" id="eCells">
             <label class="cell">
               <span class="cell-val"><span class="cell-wrap" data-val="0"><input id="ebUnits" class="cell-input" inputmode="none" placeholder="0" autocomplete="off"></span><span class="cell-unit">kWh</span></span>
               <small>Billed Units (kWh)</small>
-            </label>
-            <label class="cell">
-              <span class="cell-val"><span class="cell-unit">₹</span><input id="ebEnergy" class="cell-input" inputmode="none" placeholder="0.00" autocomplete="off"></span>
-              <small>Energy Charges (₹)</small>
-            </label>
-            <label class="cell">
-              <span class="cell-val"><span class="cell-unit">₹</span><input id="ebDuty" class="cell-input" inputmode="none" placeholder="0.00" autocomplete="off"></span>
-              <small>Electricity Duty (₹)</small>
             </label>
             <label class="cell">
               <span class="cell-val"><span class="cell-unit">₹</span><input id="ebFixed" class="cell-input" inputmode="none" placeholder="0.00" autocomplete="off"></span>
@@ -1645,29 +1717,27 @@
               <span class="cell-val"><span class="cell-unit">₹</span><input id="ebAdj" class="cell-input" inputmode="none" placeholder="0.00" autocomplete="off"></span>
               <small>Adjustments (₹)</small>
             </label>
-            <div class="cell hit">
-              <b id="ebTotal">₹13.00</b>
-              <small>Total Payable Bill (₹)</small>
-            </div>
           </div>
         </div>
       </div>
-      <div id="tool-keypad" aria-label="Converter numeric keypad" hidden>
-        <button class="tool-key" type="button" data-tool-key="0">0</button>
-        <button class="tool-key" type="button" data-tool-key="9">9</button>
-        <button class="tool-key" type="button" data-tool-key="8">8</button>
-        <button class="tool-key" type="button" data-tool-key="7">7</button>
-        <button class="tool-key" type="button" data-tool-key="6">6</button>
-        <button class="tool-key" type="button" data-tool-key="5">5</button>
-        <button class="tool-key" type="button" data-tool-key="4">4</button>
-        <button class="tool-key" type="button" data-tool-key="3">3</button>
-        <button class="tool-key" type="button" data-tool-key="2">2</button>
-        <button class="tool-key" type="button" data-tool-key="1">1</button>
-        <button class="tool-key" type="button" data-tool-key=".">.</button>
-        <button class="tool-key" type="button" data-tool-key="±">±</button>
-      </div>
     </section>
   </main>
+
+  <div id="history-overlay" class="history-overlay" role="dialog"
+    aria-labelledby="history-title" hidden>
+    <section class="history-panel">
+      <header class="history-header">
+        <h2 id="history-title">History</h2>
+        <button class="tool-icon-btn" id="history-close" type="button" aria-label="Close history">×</button>
+      </header>
+      <div id="history-list" class="history-list" role="list"></div>
+      <p id="history-empty" class="history-empty">No saved calculations or conversions.</p>
+      <footer class="history-footer">
+        <p id="history-status" class="history-status" role="status" aria-live="polite"></p>
+        <button class="btn" id="history-clear" type="button">Clear History</button>
+      </footer>
+    </section>
+  </div>
 
   <script>
     (function () {
@@ -1696,8 +1766,9 @@
       function num(el) {
         var t = String(el.value).replace(/,/g, '').trim();
         if (t === '') return 0;
-        var v = parseFloat(t);
-        return isNaN(v) ? NaN : v;
+        if (!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(t)) return NaN;
+        var v = Number(t);
+        return isFinite(v) ? v : NaN;
       }
 
       /* ---------- LCD ---------- */
@@ -1743,6 +1814,160 @@
           lcdVal.style.fontSize = '28px';
         }
         resizeLcdVal();
+      }
+      var HISTORY_KEY = 'smartcalc.history';
+      var HISTORY_LIMIT = 50;
+      var calculationHistory = [];
+      var historyTimer = null;
+      var historyReturnFocus = null;
+      function setHistoryStatus(message) {
+        $('history-status').textContent = message || '';
+      }
+      function renderHistory() {
+        var list = $('history-list');
+        list.textContent = '';
+        $('history-empty').hidden = calculationHistory.length > 0;
+        calculationHistory.forEach(function (entry, index) {
+          var button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'history-entry';
+          button.setAttribute('role', 'listitem');
+          button.setAttribute('data-history-index', String(index));
+          var input = document.createElement('span');
+          input.className = 'history-entry-input';
+          input.textContent = entry.input;
+          var result = document.createElement('span');
+          result.className = 'history-entry-result';
+          result.textContent = entry.result;
+          button.appendChild(input);
+          button.appendChild(result);
+          list.appendChild(button);
+        });
+      }
+      function loadHistory() {
+        try {
+          var savedHistory = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+          if (!Array.isArray(savedHistory)) throw new Error('Saved history is not a list');
+          calculationHistory = savedHistory.filter(function (entry) {
+            return entry && typeof entry.input === 'string' && typeof entry.result === 'string' &&
+              typeof entry.kind === 'string' && typeof entry.resultValue === 'string';
+          }).slice(0, HISTORY_LIMIT);
+          if (calculationHistory.length !== savedHistory.length) saveHistory();
+        } catch (e) {
+          calculationHistory = [];
+          setHistoryStatus('Saved history could not be loaded.');
+        }
+        renderHistory();
+      }
+      function saveHistory() {
+        try {
+          localStorage.setItem(HISTORY_KEY, JSON.stringify(calculationHistory));
+          setHistoryStatus('');
+        } catch (e) {
+          setHistoryStatus('History could not be saved on this device.');
+        }
+      }
+      function addHistoryEntry(entry) {
+        calculationHistory.unshift(entry);
+        calculationHistory = calculationHistory.slice(0, HISTORY_LIMIT);
+        saveHistory();
+        renderHistory();
+      }
+      function recordCalcHistory(input, result) {
+        var resultValue = result;
+        addHistoryEntry({
+          kind: 'calc',
+          input: input,
+          result: fmtDisplayExpr(resultValue),
+          resultValue: resultValue,
+          insertText: resultValue,
+          mode: 'Calc'
+        });
+      }
+      function normalizedHistoryValue(value) {
+        return String(value).replace(/,/g, '').replace(/[^\d.eE+-]/g, '');
+      }
+      function recordToolHistory() {
+        if (mode === 'calc' || $('lcdVal').value === '—' || $('lcdVal').value === 'Error') return;
+        if (mode === 'elec' && !$('eErr').hidden) return;
+        if (activeConverterInput && activeConverterInput.value.trim() === '') return;
+        var shownInput = $('lcdExpr').textContent.trim();
+        if (!shownInput || shownInput === 'Enter a number' || shownInput === 'Enter price per kg') return;
+        var parts = shownInput.split(/\s=\s/);
+        var inputText = parts[0];
+        var resultText = parts.length > 1 ? parts.slice(1).join(' = ') : $('lcdVal').value;
+        var insertText = activeConverterInput ? activeConverterInput.value : '';
+        addHistoryEntry({
+          kind: 'tool',
+          input: inputText,
+          result: resultText,
+          resultValue: normalizedHistoryValue($('lcdVal').value),
+          insertText: insertText || inputText,
+          mode: $('lcdMode').textContent
+        });
+      }
+      function scheduleToolHistory() {
+        if (historyTimer) window.clearTimeout(historyTimer);
+        historyTimer = window.setTimeout(function () {
+          historyTimer = null;
+          recordToolHistory();
+        }, 2000);
+      }
+      function positionHistoryDrawer() {
+        var buttonRect = $('history-btn').getBoundingClientRect();
+        var deviceRect = document.querySelector('.device').getBoundingClientRect();
+        var left = Math.round(buttonRect.left);
+        var top = Math.round(buttonRect.bottom + 4);
+        var width = Math.max(0, Math.min(440, deviceRect.right - left));
+        var overlay = $('history-overlay');
+        overlay.style.setProperty('--history-drawer-left', left + 'px');
+        overlay.style.setProperty('--history-drawer-top', top + 'px');
+        overlay.style.setProperty('--history-drawer-width', width + 'px');
+      }
+      function openHistory() {
+        renderHistory();
+        historyReturnFocus = document.activeElement;
+        positionHistoryDrawer();
+        $('history-overlay').hidden = false;
+        $('history-btn').setAttribute('aria-expanded', 'true');
+      }
+      function closeHistory() {
+        $('history-overlay').hidden = true;
+        $('history-btn').setAttribute('aria-expanded', 'false');
+        if (historyReturnFocus && typeof historyReturnFocus.focus === 'function') {
+          historyReturnFocus.focus({ preventScroll: true });
+        }
+        historyReturnFocus = null;
+      }
+      function insertHistoryValue(entry) {
+        closeHistory();
+        if (mode === 'calc') {
+          var text = entry.kind === 'calc' ? entry.input : entry.resultValue;
+          readCalcSelFromDom();
+          var start = calcSelStart, end = calcSelEnd;
+          if (C.fresh && C.buf === '0' && start === end && start === C.buf.length) {
+            C.buf = text;
+            calcSelStart = calcSelEnd = text.length;
+          } else {
+            C.buf = C.buf.slice(0, start) + text + C.buf.slice(end);
+            calcSelStart = calcSelEnd = start + text.length;
+          }
+          C.fresh = false;
+          C.expr = '';
+          C.errMsg = '';
+          updCalc(true);
+          return;
+        }
+        var target = activeConverterInput;
+        if (!target) return;
+        var textToInsert = entry.kind === 'calc' ? entry.resultValue : entry.insertText;
+        var value = target.value;
+        var startPos = typeof target.selectionStart === 'number' ? target.selectionStart : value.length;
+        var endPos = typeof target.selectionEnd === 'number' ? target.selectionEnd : value.length;
+        target.value = value.slice(0, startPos) + textToInsert + value.slice(endPos);
+        var cursor = startPos + textToInsert.length;
+        if (typeof target.setSelectionRange === 'function') target.setSelectionRange(cursor, cursor);
+        target.dispatchEvent(new Event('input', { bubbles: true }));
       }
       function fill(sel, items, val) {
         sel.innerHTML = '';
@@ -2422,8 +2647,10 @@
             }
             return;
           }
+          var completedResult = numToPlain(res.val);
+          recordCalcHistory(res.closed, completedResult);
           C.expr = res.closed + ' =';
-          C.buf = numToPlain(res.val);
+          C.buf = completedResult;
           C.fresh = true;
           calcSelStart = calcSelEnd = C.buf.length;
         }
@@ -2466,6 +2693,7 @@
         var cat = $('uCat').value, f = $('uFrom').value, t = $('uTo').value, v = num($('uVal'));
         if (!isFinite(v)) { show('Temperature', 'Enter a number', '—', '', cat); return; }
         var result = convertUnit(cat, v, f, t);
+        if (!isFinite(result)) { show('Temperature', 'Result is too large', '—', '', cat); return; }
         show('Temperature', fmt(v, 6) + ' ' + f + ' = ' + fmt(result, 6) + ' ' + t, fmt(result, 6), '', '');
       }
 
@@ -2474,52 +2702,144 @@
       var CODES = Object.keys(DEFAULT_RATES);
       var RATES = {};
       CODES.forEach(function (c) { RATES[c] = DEFAULT_RATES[c]; });
+      var RATE_CACHE_KEY = 'smartcalc.rates.liveCache';
+      var RATE_REFRESH_KEY = 'smartcalc.rates.refreshState';
+      var RATE_AUTO_INTERVAL = 60 * 60 * 1000;
+      var RATE_MANUAL_COOLDOWN = 30 * 1000;
+      var lastAutoRateAttempt = 0;
+      var lastManualRateAttempt = 0;
+      var lastCachedRateUpdate = 0;
+      var rateFetchInFlight = false;
+      function mergeStoredRates(source) {
+        if (!source || typeof source !== 'object') return false;
+        var found = false;
+        CODES.forEach(function (code) {
+          if (typeof source[code] === 'number' && isFinite(source[code]) && source[code] > 0) {
+            RATES[code] = code === 'INR' && source[code] === 88 ? 92.66 : source[code];
+            found = true;
+          }
+        });
+        return found;
+      }
+      var hasSavedRates = false;
       try {
         var saved = JSON.parse(localStorage.getItem('smartcalc.rates') || localStorage.getItem('bazaar.rates') || 'null');
-        if (saved) {
-          CODES.forEach(function (c) {
-            if (typeof saved[c] === 'number' && saved[c] > 0) {
-              if (c === 'INR' && saved[c] === 88) RATES[c] = 92.66;
-              else RATES[c] = saved[c];
-            }
-          });
+        hasSavedRates = mergeStoredRates(saved);
+      } catch (e) { }
+      try {
+        var cache = JSON.parse(localStorage.getItem(RATE_CACHE_KEY) || 'null');
+        if (cache && typeof cache.timestamp === 'number' && isFinite(cache.timestamp)) {
+          lastCachedRateUpdate = cache.timestamp;
+          if (!hasSavedRates) mergeStoredRates(cache.rates);
+        }
+        var refreshState = JSON.parse(localStorage.getItem(RATE_REFRESH_KEY) || 'null');
+        if (refreshState) {
+          lastAutoRateAttempt = Number(refreshState.autoAttempt) || 0;
+          lastManualRateAttempt = Number(refreshState.manualAttempt) || 0;
         }
       } catch (e) { }
-      function saveRates() { try { localStorage.setItem('smartcalc.rates', JSON.stringify(RATES)); } catch (e) { } }
-
-      function fetchLiveRates() {
+      function saveRates() {
+        try {
+          localStorage.setItem('smartcalc.rates', JSON.stringify(RATES));
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+      function saveRateRefreshState() {
+        try {
+          localStorage.setItem(RATE_REFRESH_KEY, JSON.stringify({
+            autoAttempt: lastAutoRateAttempt,
+            manualAttempt: lastManualRateAttempt
+          }));
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+      function setRateStatus(message) {
         var statusEl = $('rateStatus');
+        if (statusEl) statusEl.textContent = message;
+      }
+      function setCachedRateStatus() {
+        var message = navigator.onLine ?
+          'Using saved/cached rates (1 USD = ' + fmt(RATES['INR'], 2) + ' INR).' :
+          'Offline — using saved/cached rates (1 USD = ' + fmt(RATES['INR'], 2) + ' INR).';
+        if (lastCachedRateUpdate) {
+          message += ' Last live update: ' + new Date(lastCachedRateUpdate).toLocaleString() + '.';
+        }
+        setRateStatus(message);
+      }
+      function fetchLiveRates(manual) {
+        var statusEl = $('rateStatus');
+        var now = Date.now();
+        if (rateFetchInFlight) {
+          if (manual && statusEl) statusEl.textContent = 'A rate refresh is already in progress.';
+          return;
+        }
+        if (!navigator.onLine) {
+          setCachedRateStatus();
+          return;
+        }
+        if (manual && now - lastManualRateAttempt < RATE_MANUAL_COOLDOWN) {
+          var waitSeconds = Math.ceil((RATE_MANUAL_COOLDOWN - (now - lastManualRateAttempt)) / 1000);
+          if (statusEl) statusEl.textContent = 'Please wait ' + waitSeconds + ' seconds before refreshing again.';
+          return;
+        }
+        if (!manual && now - lastAutoRateAttempt < RATE_AUTO_INTERVAL) {
+          setCachedRateStatus();
+          return;
+        }
+        lastAutoRateAttempt = now;
+        if (manual) lastManualRateAttempt = now;
+        saveRateRefreshState();
+        rateFetchInFlight = true;
         if (statusEl) statusEl.textContent = 'Syncing live market rates...';
 
+        function readResponse(response) {
+          if (!response.ok) throw new Error('Rate service returned an error');
+          return response.json();
+        }
         fetch('https://open.er-api.com/v6/latest/USD')
-          .then(function (res) { return res.json(); })
+          .then(readResponse)
           .catch(function () {
-            return fetch('https://api.exchangerate-api.com/v4/latest/USD').then(function (r) { return r.json(); });
+            return fetch('https://api.exchangerate-api.com/v4/latest/USD').then(readResponse);
           })
           .then(function (data) {
-            var rates = data && (data.rates || data.conversion_rates);
-            if (rates) {
+            var fetchedRates = data && (data.rates || data.conversion_rates);
+            var updated = false;
+            if (fetchedRates) {
               CODES.forEach(function (c) {
-                if (typeof rates[c] === 'number' && rates[c] > 0) {
-                  RATES[c] = parseFloat(rates[c].toFixed(4));
+                if (typeof fetchedRates[c] === 'number' && isFinite(fetchedRates[c]) && fetchedRates[c] > 0) {
+                  RATES[c] = parseFloat(fetchedRates[c].toFixed(4));
+                  updated = true;
                   var inp = $('rate-' + c);
                   if (inp && document.activeElement !== inp) {
                     inp.value = RATES[c];
                   }
                 }
               });
-              saveRates();
-              if (mode === 'cur') update();
-              if (statusEl) {
-                var timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                statusEl.textContent = '🟢 Live rates updated (' + timeStr + '). 1 USD = ' + fmt(RATES['INR'], 2) + ' INR.';
-              }
+            }
+            if (!updated) throw new Error('Rate service returned no usable rates');
+            lastCachedRateUpdate = Date.now();
+            var cacheSaved = false;
+            try {
+              localStorage.setItem(RATE_CACHE_KEY, JSON.stringify({ rates: RATES, timestamp: lastCachedRateUpdate }));
+              cacheSaved = true;
+            } catch (e) { }
+            var activeRatesSaved = saveRates();
+            if (mode === 'cur') update();
+            if (statusEl) {
+              var timeStr = new Date(lastCachedRateUpdate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+              statusEl.textContent = '🟢 Live rates updated (' + timeStr + '). 1 USD = ' + fmt(RATES['INR'], 2) + ' INR.' +
+                (cacheSaved && activeRatesSaved ? '' : ' Could not save all live rates on this device.');
             }
           })
           .catch(function () {
-            if (statusEl) {
-              statusEl.textContent = 'Using saved/default rates (1 USD = ' + fmt(RATES['INR'], 2) + ' INR). Connect to internet for live updates.';
-            }
+            setCachedRateStatus();
+          })
+          .then(function () {
+            rateFetchInFlight = false;
           });
       }
 
@@ -2534,7 +2854,10 @@
           inp.id = 'rate-' + c; inp.setAttribute('inputmode', 'none'); inp.value = RATES[c];
           inp.addEventListener('input', function () {
             var v = num(inp);
-            if (v > 0) { RATES[c] = v; saveRates(); }
+            if (v > 0) {
+              RATES[c] = v;
+              if (!saveRates()) setRateStatus('Exchange rates could not be saved on this device.');
+            }
           });
           var z = document.createElement('span'); z.textContent = c;
           row.appendChild(a); row.appendChild(inp); row.appendChild(z);
@@ -2547,6 +2870,7 @@
         var tag = '1 ' + f + ' = ' + fmt(rate, 4) + ' ' + t;
         if (!isFinite(a)) { show('Currency', 'Enter a number', '—', '', tag); return; }
         var result = a * rate;
+        if (!isFinite(result)) { show('Currency', 'Result is too large', '—', '', tag); return; }
         show('Currency', fmt(a, 2) + ' ' + f + ' = ' + fmt(result, 2) + ' ' + t, fmt(result, 2), '', '');
       }
 
@@ -2557,12 +2881,17 @@
         if (!isFinite(v)) { show('Land', 'Enter a number', '—', '', 'Area'); return; }
         var sqft = v * LAND[f];
         var result = sqft / LAND[t];
+        if (!isFinite(result)) { show('Land', 'Result is too large', '—', '', 'Area'); return; }
         show('Land', fmt(v, 4) + ' ' + f + ' = ' + fmt(result, 4) + ' ' + t, fmt(result, 4), '', '');
       }
 
       /* ---------- Shop ---------- */
       function updShop() {
         var p = num($('sKg')), g = num($('sG')), m = num($('sMoney'));
+        if (!isFinite(p) || !isFinite(g) || !isFinite(m)) {
+          show('Shop price', 'Enter valid numbers', '—', '', '');
+          return;
+        }
         if (p <= 0) {
           show('Shop price', 'Enter price per kg', '—', '', '');
           return;
@@ -2570,17 +2899,20 @@
         if (g > 0 && m > 0) {
           var total = p / 1000 * g;
           var balance = Math.round((m - total) * 100) / 100;
+          if (!isFinite(total) || !isFinite(balance)) { show('Shop price', 'Result is too large', '—', '', ''); return; }
           var balanceLabel = balance > 0 ? 'Change' : balance < 0 ? 'Due' : 'Balanced';
           show('Shop price',
             'Paid ₹' + fmt(m, 2) + ' − Total ₹' + fmt(total, 2) + ' = ' + balanceLabel,
             '₹' + fmt(Math.abs(balance), 2), '', '');
         } else if (g > 0) {
           var cost = p / 1000 * g;
+          if (!isFinite(cost)) { show('Shop price', 'Result is too large', '—', '', ''); return; }
           show('Shop price',
             '₹' + fmt(p, 2) + '/kg × ' + fmt(g, 2) + ' g = Total',
             '₹' + fmt(cost, 2), '', '');
         } else if (m > 0) {
           var wt = m / p * 1000;
+          if (!isFinite(wt)) { show('Shop price', 'Result is too large', '—', '', ''); return; }
           var weight = fmt(wt, 2) + ' g' + (wt >= 1000 ? ' (' + fmt(wt / 1000, 3) + ' kg)' : '');
           show('Shop price',
             '₹' + fmt(m, 2) + ' ÷ ₹' + fmt(p, 2) + '/kg = Weight',
@@ -2591,13 +2923,15 @@
       }
 
       /* ---------- Electricity Bill ---------- */
-      var elecManualOverride = false;
       function round2(n) {
-        return Math.round((n + (n >= 0 ? 1e-12 : -1e-12)) * 100) / 100;
+        if (!isFinite(n)) return NaN;
+        var scaled = (n + (n >= 0 ? 1e-12 : -1e-12)) * 100;
+        return isFinite(scaled) ? Math.round(scaled) / 100 : n;
       }
       function fmtRs(n) {
         if (!isFinite(n)) return '—';
         var r = round2(n);
+        if (!isFinite(r)) return '—';
         if (r === 0) r = 0;
         var s = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Math.abs(r));
         return (r < 0 ? '-₹' : '₹') + s;
@@ -2605,38 +2939,87 @@
       function numDef(el, def) {
         var t = String(el.value).replace(/,/g, '').trim();
         if (t === '') return def;
-        var v = parseFloat(t);
-        return isNaN(v) ? NaN : v;
+        if (!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(t)) return NaN;
+        var v = Number(t);
+        return isFinite(v) ? v : NaN;
       }
-      function calcSlabEnergy(units) {
-        var rawEnergy;
-        if (units <= 200) {
-          rawEnergy = units * 2.35;
-        } else if (units <= 400) {
-          rawEnergy = (200 * 2.35) + ((units - 200) * 4.10);
-        } else {
-          rawEnergy = (200 * 2.35) + (200 * 4.10) + ((units - 400) * 4.50);
+      function clampInputNumber(el, min, max) {
+        var value = num(el);
+        if (!isFinite(value)) return NaN;
+        var clamped = Math.max(min, Math.min(max, value));
+        if (clamped !== value) el.value = String(clamped);
+        return clamped;
+      }
+      function getElecRates() {
+        return ['ebRate1', 'ebRate2', 'ebRate3'].map(function (id) {
+          var value = String($(id).value).replace(/,/g, '').trim();
+          return value === '' ? null : num($(id));
+        });
+      }
+      function activeElecSlabCount(rates) {
+        if (rates[0] === null || !isFinite(rates[0]) || rates[0] <= 0 || rates[0] > 100) return 0;
+        var hasRate2 = rates[1] !== null && rates[1] > 0;
+        var hasRate3 = rates[2] !== null && rates[2] > 0;
+        if (rates.some(function (rate) { return rate !== null && (!isFinite(rate) || rate < 0 || rate > 100); })) return 0;
+        if (hasRate3 && !hasRate2) return 0;
+        return hasRate3 ? 3 : hasRate2 ? 2 : 1;
+      }
+      function getElecLimits() {
+        return ['ebLimit1', 'ebLimit2'].map(function (id) {
+          var value = String($(id).value).replace(/,/g, '').trim();
+          return value === '' ? null : num($(id));
+        });
+      }
+      function validElecLimits(limits, slabCount) {
+        if (slabCount === 1) return true;
+        if (limits[0] === null || !isFinite(limits[0]) || limits[0] < 0 || limits[0] > 99999999) return false;
+        if (slabCount === 2) return true;
+        return limits[1] !== null && isFinite(limits[1]) &&
+          limits[1] > limits[0] && limits[1] <= 99999999;
+      }
+      function calcSlabEnergy(units, rates, limits, slabCount) {
+        if (slabCount === 1) return round2(units * rates[0]);
+        var firstCutoff = limits[0];
+        if (units <= firstCutoff) return round2(units * rates[0]);
+        if (slabCount === 2) {
+          return round2((firstCutoff * rates[0]) + ((units - firstCutoff) * rates[1]));
         }
-        return round2(rawEnergy);
+        var secondCutoff = limits[1];
+        if (units <= secondCutoff) {
+          return round2((firstCutoff * rates[0]) + ((units - firstCutoff) * rates[1]));
+        }
+        return round2((firstCutoff * rates[0]) +
+          ((secondCutoff - firstCutoff) * rates[1]) +
+          ((units - secondCutoff) * rates[2]));
       }
-      function calcElectricityBill(prev, curr, mf, load, adj) {
-        if (!isFinite(prev) || !isFinite(curr) || !isFinite(mf) || !isFinite(load) || !isFinite(adj)) {
-          return { ok: false, err: 'Enter valid numbers' };
+      function calcElectricityBill(prev, curr, mf, rates, limits, dutyRate, fixed, adj) {
+        var slabCount = activeElecSlabCount(rates);
+        if (!isFinite(prev) || !isFinite(curr) || !isFinite(mf) ||
+          !slabCount || !validElecLimits(limits, slabCount) ||
+          !isFinite(dutyRate) || !isFinite(fixed) || !isFinite(adj)) {
+          return { ok: false, err: 'Enter valid rates and slab limits' };
+        }
+        if (prev < 0 || curr < 0 || prev > 99999999 || curr > 99999999) {
+          return { ok: false, err: 'Meter readings must be between 0 and 99,999,999' };
         }
         if (curr < prev) {
           return { ok: false, err: 'Current reading cannot be less than previous reading' };
         }
-        if (mf <= 0) {
-          return { ok: false, err: 'Multiplying factor must be greater than 0' };
+        if (mf < 0.01 || mf > 10000) {
+          return { ok: false, err: 'Multiplying factor must be between 0.01 and 10,000' };
         }
-        if (load < 0) {
-          return { ok: false, err: 'Contract load cannot be negative' };
+        if (dutyRate < 0 || dutyRate > 100) {
+          return { ok: false, err: 'Electricity duty must be between 0% and 100%' };
         }
-        var units = clean((curr - prev) * mf);
-        var energyCharges = calcSlabEnergy(units);
-        var electricityDuty = round2(energyCharges * 0.15);
-        var fixedCharges = round2(load * 13.00);
+        if (fixed < 0) {
+          return { ok: false, err: 'Fixed charges cannot be negative' };
+        }
+        var units = Math.min(99999999, Math.max(0, clean((curr - prev) * mf)));
+        var energyCharges = units === 0 ? 0 : calcSlabEnergy(units, rates, limits, slabCount);
+        var electricityDuty = round2(units * dutyRate / 100);
+        var fixedCharges = round2(fixed);
         var totalBill = round2(energyCharges + electricityDuty + fixedCharges + adj);
+        if (!isFinite(totalBill)) return { ok: false, err: 'Bill total is too large' };
         return {
           ok: true,
           units: units,
@@ -2662,17 +3045,14 @@
       }
       function setElecError(msg) {
         var errEl = $('eErr');
-        var totalEl = $('ebTotal');
         if (errEl) { errEl.textContent = msg; errEl.hidden = false; }
-        if (totalEl) totalEl.textContent = '—';
         show('Electricity Bill', msg, 'Error', '', '');
       }
       function setElecSuccess(units, energy, duty, fixed, adj) {
         var errEl = $('eErr');
-        var totalEl = $('ebTotal');
         var total = round2(energy + duty + fixed + adj);
+        if (!isFinite(total)) { setElecError('Bill total is too large'); return; }
         if (errEl) { errEl.textContent = ''; errEl.hidden = true; }
-        if (totalEl) totalEl.textContent = fmtRs(total);
         show(
           'Electricity Bill',
           fmt(units, 2) + ' kWh · Total Payable Bill',
@@ -2683,114 +3063,91 @@
       }
       function updElec(keepFocus, sourceId) {
         syncUnitSizer();
-        if (sourceId === 'ebUnits') {
-          elecManualOverride = true;
-          var uVal = num($('ebUnits'));
-          if (!isFinite(uVal)) { setElecError('Enter valid numbers'); return; }
-          if (uVal < 0) { setElecError('Billed units cannot be negative'); return; }
-          var eCalc = calcSlabEnergy(uVal);
-          var dCalc = round2(eCalc * 0.15);
-          setCellVal('ebEnergy', eCalc.toFixed(2), eCalc === 0);
-          setCellVal('ebDuty', dCalc.toFixed(2), dCalc === 0);
-          var fCur = num($('ebFixed'));
-          var aCur = num($('ebAdj'));
-          if (!isFinite(fCur) || !isFinite(aCur)) { setElecError('Enter valid numbers'); return; }
-          if (fCur < 0) { setElecError('Charges cannot be negative'); return; }
-          setElecSuccess(uVal, eCalc, dCalc, fCur, aCur);
-          return;
+        if (sourceId === 'ePrev' || sourceId === 'eCurr' || sourceId === 'ebUnits') {
+          var boundedUnits = clampInputNumber($(sourceId), 0, 99999999);
+          if (!isFinite(boundedUnits)) { setElecError('Enter valid numbers'); return; }
+          if (sourceId === 'ebUnits') syncUnitSizer();
         }
-        if (sourceId === 'ebEnergy' || sourceId === 'ebDuty' || sourceId === 'ebFixed' || sourceId === 'ebAdj') {
-          elecManualOverride = true;
-          if (sourceId === 'ebAdj' && $('eAdj')) {
-            var adjRaw = $('ebAdj').value;
-            if ($('eAdj').value !== adjRaw) $('eAdj').value = adjRaw;
-          }
-          var uCur = num($('ebUnits'));
-          var enCur = num($('ebEnergy'));
-          var duCur = num($('ebDuty'));
-          var fxCur = num($('ebFixed'));
-          var adCur = num($('ebAdj'));
-          if (!isFinite(uCur) || !isFinite(enCur) || !isFinite(duCur) || !isFinite(fxCur) || !isFinite(adCur)) {
-            setElecError('Enter valid numbers');
-            return;
-          }
-          if (uCur < 0 || enCur < 0 || duCur < 0 || fxCur < 0) {
-            setElecError('Charges cannot be negative');
-            return;
-          }
-          setElecSuccess(uCur, enCur, duCur, fxCur, adCur);
-          return;
+        if (sourceId === 'ebLimit1' || sourceId === 'ebLimit2') {
+          var boundedLimit = clampInputNumber($(sourceId), 0, 99999999);
+          if (!isFinite(boundedLimit)) { setElecError('Enter a valid slab cutoff'); return; }
         }
-        if (sourceId === 'eLoad') {
-          var loadVal = numDef($('eLoad'), 1);
-          if (!isFinite(loadVal)) { setElecError('Enter valid numbers'); return; }
-          if (loadVal < 0) { setElecError('Contract load cannot be negative'); return; }
-          var fxNew = round2(loadVal * 13.00);
-          setCellVal('ebFixed', fxNew.toFixed(2), fxNew === 0);
-          if (elecManualOverride) {
-            var uM = num($('ebUnits'));
-            var enM = num($('ebEnergy'));
-            var duM = num($('ebDuty'));
-            var adM = num($('ebAdj'));
-            if (!isFinite(uM) || !isFinite(enM) || !isFinite(duM) || !isFinite(adM)) { setElecError('Enter valid numbers'); return; }
-            if (uM < 0 || enM < 0 || duM < 0) { setElecError('Charges cannot be negative'); return; }
-            setElecSuccess(uM, enM, duM, fxNew, adM);
-            return;
-          }
+        if (sourceId === 'eMf') {
+          var mfValue = numDef($('eMf'), 1);
+          if (!isFinite(mfValue)) { setElecError('Enter a valid multiplying factor'); return; }
+          var boundedMf = Math.max(0.01, Math.min(10000, mfValue));
+          if (boundedMf !== mfValue) $('eMf').value = String(boundedMf);
         }
-        if (sourceId === 'eAdj') {
-          var adjVal = numDef($('eAdj'), 0);
-          if (!isFinite(adjVal)) { setElecError('Enter valid numbers'); return; }
-          var adjR = round2(adjVal);
-          setCellVal('ebAdj', adjR.toFixed(2), adjR === 0);
-          if (elecManualOverride) {
-            var uA = num($('ebUnits'));
-            var enA = num($('ebEnergy'));
-            var duA = num($('ebDuty'));
-            var fxA = num($('ebFixed'));
-            if (!isFinite(uA) || !isFinite(enA) || !isFinite(duA) || !isFinite(fxA)) { setElecError('Enter valid numbers'); return; }
-            if (uA < 0 || enA < 0 || duA < 0 || fxA < 0) { setElecError('Charges cannot be negative'); return; }
-            setElecSuccess(uA, enA, duA, fxA, adjR);
-            return;
-          }
+        if (sourceId === 'ebRate1' || sourceId === 'ebRate2' || sourceId === 'ebRate3' || sourceId === 'ebDutyRate') {
+          var boundedRate = clampInputNumber($(sourceId), 0, 100);
+          if (!isFinite(boundedRate)) { setElecError('Enter a valid rate between 0 and 100'); return; }
         }
-        if (!sourceId && elecManualOverride) {
-          var uKeep = num($('ebUnits'));
-          var enKeep = num($('ebEnergy'));
-          var duKeep = num($('ebDuty'));
-          var fxKeep = num($('ebFixed'));
-          var adKeep = num($('ebAdj'));
-          if (!isFinite(uKeep) || !isFinite(enKeep) || !isFinite(duKeep) || !isFinite(fxKeep) || !isFinite(adKeep)) {
-            setElecError('Enter valid numbers');
-            return;
-          }
-          if (uKeep < 0 || enKeep < 0 || duKeep < 0 || fxKeep < 0) {
-            setElecError('Charges cannot be negative');
-            return;
-          }
-          setElecSuccess(uKeep, enKeep, duKeep, fxKeep, adKeep);
-          return;
-        }
+        var rates = getElecRates();
+        var limits = getElecLimits();
+        var slabCount = activeElecSlabCount(rates);
+        var dutyRate = num($('ebDutyRate'));
+        var units = num($('ebUnits'));
+
         if (sourceId === 'ePrev' || sourceId === 'eCurr' || sourceId === 'eMf' || sourceId === 'reset') {
-          elecManualOverride = false;
+          var prev = num($('ePrev'));
+          var curr = num($('eCurr'));
+          var mf = numDef($('eMf'), 1);
+          var load = numDef($('eLoad'), 1);
+          var adjFromField = numDef($('eAdj'), 0);
+          if (!isFinite(load) || load < 0) { setElecError('Contract load cannot be negative'); return; }
+          var readingResult = calcElectricityBill(prev, curr, mf, rates, limits, dutyRate, load * 13, adjFromField);
+          if (!readingResult.ok) { setElecError(readingResult.err); return; }
+          units = readingResult.units;
+          setCellVal('ebUnits', String(units), false);
+          setCellVal('ebEnergy', readingResult.energyCharges.toFixed(2), false);
+          setCellVal('ebDuty', readingResult.electricityDuty.toFixed(2), false);
+          setCellVal('ebFixed', readingResult.fixedCharges.toFixed(2), false);
+          setCellVal('ebAdj', readingResult.adjustments.toFixed(2), false);
+        } else if (sourceId === 'eLoad') {
+          var loadValue = numDef($('eLoad'), 1);
+          if (!isFinite(loadValue)) { setElecError('Enter valid numbers'); return; }
+          if (loadValue < 0) { setElecError('Contract load cannot be negative'); return; }
+          setCellVal('ebFixed', round2(loadValue * 13).toFixed(2), false);
+        } else if (sourceId === 'eAdj') {
+          var adjustment = numDef($('eAdj'), 0);
+          if (!isFinite(adjustment)) { setElecError('Enter valid numbers'); return; }
+          setCellVal('ebAdj', round2(adjustment).toFixed(2), false);
+        } else if (sourceId === 'ebRate1' || sourceId === 'ebRate2' || sourceId === 'ebRate3' ||
+          sourceId === 'ebLimit1' || sourceId === 'ebLimit2' || sourceId === 'ebDutyRate' || sourceId === 'ebUnits') {
+          if (!slabCount || !validElecLimits(limits, slabCount) ||
+            !isFinite(dutyRate) || dutyRate < 0 || dutyRate > 100 || !isFinite(units)) {
+            setElecError('Enter valid slab rates, limits, duty, and billed units');
+            return;
+          }
+          if (units < 0 || units > 99999999) {
+            setElecError('Billed units must be between 0 and 99,999,999');
+            return;
+          }
+          var calculatedEnergy = units === 0 ? 0 : calcSlabEnergy(units, rates, limits, slabCount);
+          var calculatedDuty = round2(units * dutyRate / 100);
+          setCellVal('ebEnergy', calculatedEnergy.toFixed(2), false);
+          setCellVal('ebDuty', calculatedDuty.toFixed(2), false);
         }
-        var prev = num($('ePrev'));
-        var curr = num($('eCurr'));
-        var mf = numDef($('eMf'), 1);
-        var load = numDef($('eLoad'), 1);
-        var adj = numDef($('eAdj'), 0);
-        var res = calcElectricityBill(prev, curr, mf, load, adj);
-        if (!res.ok) {
-          setElecError(res.err);
+
+        var currentEnergy = num($('ebEnergy'));
+        var currentDuty = num($('ebDuty'));
+        var currentFixed = num($('ebFixed'));
+        var currentAdj = num($('ebAdj'));
+        if (!isFinite(units) || !isFinite(currentEnergy) || !isFinite(currentDuty) ||
+          !isFinite(currentFixed) || !isFinite(currentAdj)) {
+          setElecError('Enter valid numbers');
           return;
         }
-        setCellVal('ebUnits', String(res.units), false);
-        syncUnitSizer();
-        setCellVal('ebEnergy', res.energyCharges.toFixed(2), res.energyCharges === 0);
-        setCellVal('ebDuty', res.electricityDuty.toFixed(2), res.electricityDuty === 0);
-        setCellVal('ebFixed', res.fixedCharges.toFixed(2), false);
-        setCellVal('ebAdj', res.adjustments.toFixed(2), res.adjustments === 0);
-        setElecSuccess(res.units, res.energyCharges, res.electricityDuty, res.fixedCharges, res.adjustments);
+        if (units < 0 || units > 99999999) {
+          setElecError('Billed units must be between 0 and 99,999,999');
+          return;
+        }
+        if (currentEnergy < 0 || currentDuty < 0 || currentFixed < 0) {
+          setElecError('Charges cannot be negative');
+          return;
+        }
+        if (sourceId === 'ebAdj' && $('eAdj').value !== $('ebAdj').value) $('eAdj').value = $('ebAdj').value;
+        setElecSuccess(units, currentEnergy, currentDuty, currentFixed, currentAdj);
       }
 
       /* ---------- Modes & Sub-page ---------- */
@@ -2815,7 +3172,10 @@
         ignoreNavigationPop = true;
         window.history.back();
       }
-      function update(keepFocus, sourceId) { UPDATERS[mode](keepFocus, sourceId); }
+      function update(keepFocus, sourceId) {
+        UPDATERS[mode](keepFocus, sourceId);
+        if (mode !== 'calc' && sourceId) scheduleToolHistory();
+      }
       function setActiveConverterInput(input, moveToEnd) {
         if (!input) return;
         if (activeConverterInput) activeConverterInput.classList.remove('active-converter-input');
@@ -2829,7 +3189,12 @@
           input.setSelectionRange(len, len);
         }
       }
-      function applyConverterKey(key) {
+      function applyConverterKey(key, resetAllElectricity) {
+        if (key === 'AC' && mode === 'elec' && resetAllElectricity) {
+          resetElectricityInputs();
+          update(false);
+          return;
+        }
         var input = activeConverterInput;
         if (!input) return;
         var val = input.value;
@@ -2842,13 +3207,17 @@
         var nextPos = start;
 
         if (key === 'AC') {
-          if (mode === 'elec') {
-            resetElectricityInputs();
-            update(false);
-            return;
-          }
           nextVal = '0';
           nextPos = 1;
+        } else if (key === '=') {
+          var expression = val.replace(/,/g, '');
+          var evaluated = evaluateExpr(expression, sciDeg);
+          if (!evaluated.ok) {
+            update(false, input.id);
+            return;
+          }
+          nextVal = numToPlain(evaluated.val);
+          nextPos = nextVal.length;
         } else if (key === '⌫') {
           if (start !== end) {
             nextVal = before + after;
@@ -2878,18 +3247,24 @@
           if (isAutoZero && start === end && start === val.length) {
             nextVal = '0.';
             nextPos = 2;
-          } else if ((before + after).indexOf('.') < 0) {
-            if (before === '' && after === '') {
-              nextVal = '0.';
-              nextPos = 2;
-            } else if (before === '-' && after === '') {
-              nextVal = '-0.';
-              nextPos = 3;
-            } else {
-              nextVal = before + '.' + after;
-              nextPos = start + 1;
-            }
+          } else {
+            var leftSegment = (before.match(/[\d.]+$/) || [''])[0];
+            var rightSegment = (after.match(/^[\d.]+/) || [''])[0];
+            if (leftSegment.indexOf('.') >= 0 || rightSegment.indexOf('.') >= 0) return;
+            var dotInsertion = before === '' || /[+−×÷^(]$/.test(before) ? '0.' :
+              /[πe)!]$/.test(before) ? '×0.' : '.';
+            nextVal = before + dotInsertion + after;
+            nextPos = start + dotInsertion.length;
           }
+        } else if (key === '()') {
+          var openCount = (val.match(/\(/g) || []).length;
+          var closeCount = (val.match(/\)/g) || []).length;
+          var bracket = openCount > closeCount ? ')' : '(';
+          nextVal = before + bracket + after;
+          nextPos = start + 1;
+        } else if (/^[+−×÷^%-]$/.test(key)) {
+          nextVal = before + key + after;
+          nextPos = start + key.length;
         } else if (/^[0-9]$/.test(key)) {
           if (isAutoZero && start === end && start === val.length) {
             nextVal = key;
@@ -2915,6 +3290,13 @@
           input.setSelectionRange(nextPos, nextPos);
         }
         input.dispatchEvent(new Event('input', { bubbles: true }));
+        if (key === '=' && mode !== 'calc') {
+          if (historyTimer) {
+            window.clearTimeout(historyTimer);
+            historyTimer = null;
+          }
+          recordToolHistory();
+        }
       }
       function syncDegBtns() {
         document.querySelectorAll('[data-sci="deg"]').forEach(function (b) {
@@ -2944,17 +3326,19 @@
         update(mode === 'calc');
       }
       function setMode(m) {
+        if (historyTimer) {
+          window.clearTimeout(historyTimer);
+          historyTimer = null;
+        }
         mode = m;
         var inTools = m !== 'calc';
         if (inTools) lastTool = m;
         document.querySelector('.device').classList.toggle('in-tools', inTools);
         document.querySelector('.device').classList.toggle('in-elec', m === 'elec');
-        $('p-calc').hidden = inTools;
+        $('p-calc').hidden = false;
         $('sci-panel').hidden = inTools || !sciOpen;
-        $('converter-ac').hidden = !inTools;
         $('subpage-tools').hidden = !inTools;
         $('tool-controls').hidden = !inTools;
-        $('tool-keypad').hidden = !inTools;
         $('scale-btn').setAttribute('aria-pressed', m === 'units' ? 'true' : 'false');
         $('scale-btn').setAttribute('aria-label', inTools ? 'Close converter tools' : 'Open Temperature converter');
         var lcdValEl = $('lcdVal');
@@ -2977,7 +3361,7 @@
             t.tabIndex = x === m ? 0 : -1;
           }
         });
-        if (m === 'cur') fetchLiveRates();
+        if (m === 'cur') fetchLiveRates(false);
         if (inTools) {
           update(false);
           var defaultInputId = m === 'units' ? 'uVal' :
@@ -2999,16 +3383,24 @@
           var el = $(id);
           if (el) el.value = '';
         });
+        $('ebRate1').value = '2.35';
+        $('ebRate2').value = '4.10';
+        $('ebRate3').value = '4.50';
+        $('ebLimit1').value = '200';
+        $('ebLimit2').value = '400';
+        $('ebDutyRate').value = '15';
         $('eMf').value = '1';
         $('eLoad').value = '1';
         $('eAdj').value = '0';
-        elecManualOverride = false;
         updElec(false, 'reset');
       }
+      window.addEventListener('resize', function () {
+        if (!$('history-overlay').hidden) positionHistoryDrawer();
+      });
 
       /* ---------- Events ---------- */
       document.addEventListener('mousedown', function (e) {
-        if (e.target.closest('.key, .sci-key, #del-btn, #sci-btn, .tool-key, #converter-ac')) {
+        if (e.target.closest('.key, .sci-key, #del-btn, #sci-btn, #history-btn, #history-close, #history-clear, .history-entry')) {
           e.preventDefault();
         }
       });
@@ -3047,6 +3439,17 @@
         }
         updCalc(true);
       });
+      $('history-btn').addEventListener('click', openHistory);
+      $('history-close').addEventListener('click', closeHistory);
+      $('history-clear').addEventListener('click', function () {
+        if (historyTimer) {
+          window.clearTimeout(historyTimer);
+          historyTimer = null;
+        }
+        calculationHistory = [];
+        saveHistory();
+        renderHistory();
+      });
       $('scale-btn').addEventListener('click', function () {
         if (mode !== 'calc') {
           if (sciOpen) setSci(false);
@@ -3078,6 +3481,11 @@
           ignoreNavigationPop = false;
           return;
         }
+        if (!$('history-overlay').hidden) {
+          closeHistory();
+          if (mode !== 'calc') pushSecondaryView();
+          return;
+        }
         var historyDrawer = document.querySelector('#historyDrawer, #history-drawer, [data-history-drawer]');
         if (historyDrawer && (historyDrawer.open || historyDrawer.classList.contains('open') ||
           historyDrawer.getAttribute('aria-hidden') === 'false')) {
@@ -3096,6 +3504,16 @@
         if (sciOpen) setSci(false);
       });
       document.addEventListener('click', function (e) {
+        if (e.target.id === 'history-overlay') {
+          closeHistory();
+          return;
+        }
+        var historyEntryButton = e.target.closest('.history-entry');
+        if (historyEntryButton) {
+          var historyIndex = Number(historyEntryButton.getAttribute('data-history-index'));
+          if (calculationHistory[historyIndex]) insertHistoryValue(calculationHistory[historyIndex]);
+          return;
+        }
         var sb = e.target.closest('[data-sci]');
         if (sb) {
           var action = sb.getAttribute('data-sci');
@@ -3104,21 +3522,11 @@
           if (mode === 'calc') applyCalcDomSelection(true);
           return;
         }
-        var converterAction = e.target.closest('[data-converter-key]');
-        if (converterAction) {
-          applyConverterKey(converterAction.getAttribute('data-converter-key'));
-          return;
-        }
-        var tk = e.target.closest('[data-tool-key]');
-        if (tk) {
-          var key = tk.getAttribute('data-tool-key');
-          applyConverterKey(key);
-          return;
-        }
         var k = e.target.closest('[data-k]');
         if (k) {
-          if (mode !== 'calc' && k.id === 'del-btn') {
-            applyConverterKey(k.getAttribute('data-k'));
+          if (mode !== 'calc') {
+            var converterKey = k.id === 'del-btn' ? '⌫' : k.getAttribute('data-k');
+            applyConverterKey(converterKey, mode === 'elec' && converterKey === 'AC');
             return;
           }
           press(k.getAttribute('data-k'));
@@ -3132,7 +3540,7 @@
           var ids = sw.getAttribute('data-swap').split(',');
           var a = $(ids[0]), b = $(ids[1]), tmp = a.value;
           a.value = b.value; b.value = tmp;
-          update();
+          update(false, 'converter-swap');
         }
       });
       document.addEventListener('input', function (e) {
@@ -3165,7 +3573,7 @@
       var rateRefreshBtn = $('rateRefresh');
       if (rateRefreshBtn) {
         rateRefreshBtn.addEventListener('click', function () {
-          fetchLiveRates();
+          fetchLiveRates(true);
         });
       }
       document.querySelector('.modes').addEventListener('keydown', function (e) {
@@ -3180,12 +3588,26 @@
       });
       var KEYMAP = { '/': '÷', '*': '×', '-': '−', '+': '+', '^': '^', '(': '(', ')': ')', '!': '!', 'Enter': '=', '=': '=', 'Backspace': '⌫', 'Escape': 'AC', '%': '%', ',': '.', '.': '.' };
       document.addEventListener('keydown', function (e) {
+        if (!$('history-overlay').hidden) {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            closeHistory();
+          }
+          return;
+        }
         if (e.ctrlKey || e.metaKey || e.altKey) return;
         if (mode !== 'calc') {
-          var converterKey = /^[0-9]$/.test(e.key) ? e.key :
-            e.key === '.' || e.key === ',' ? '.' :
-              e.key === 'Backspace' ? '⌫' :
-                e.key === 'Escape' ? 'AC' : null;
+          var converterKey = null;
+          if (/^[0-9]$/.test(e.key)) converterKey = e.key;
+          else if (e.key === '.' || e.key === ',') converterKey = '.';
+          else if (e.key === '+') converterKey = '+';
+          else if (e.key === '-') converterKey = '−';
+          else if (e.key === '*') converterKey = '×';
+          else if (e.key === '/') converterKey = '÷';
+          else if (e.key === '^' || e.key === '(' || e.key === ')' || e.key === '%') converterKey = e.key;
+          else if (e.key === '=' || e.key === 'Enter' && e.target.tagName === 'INPUT') converterKey = '=';
+          else if (e.key === 'Backspace') converterKey = '⌫';
+          else if (e.key === 'Escape') converterKey = 'AC';
           if (converterKey) {
             e.preventDefault();
             applyConverterKey(converterKey);
@@ -3264,8 +3686,7 @@
         if ($('eMf')) $('eMf').value = '1';
         if ($('eLoad')) $('eLoad').value = '1';
         if ($('eAdj')) $('eAdj').value = '0';
-        elecManualOverride = false;
-        updElec(false, 'reset');
+        resetElectricityInputs();
         clearAll();
         lastTool = 'units';
         sciDeg = true;
@@ -3281,11 +3702,12 @@
         setMode('calc');
       }
 
+      loadHistory();
       buildRates();
       // 1. Initialise the state to zero on launch
       resetAll();
-      fetchLiveRates();
-      window.addEventListener('online', fetchLiveRates);
+      fetchLiveRates(false);
+      window.addEventListener('online', function () { fetchLiveRates(false); });
       window.addEventListener('resize', function () { update(false); });
     })();
   </script>

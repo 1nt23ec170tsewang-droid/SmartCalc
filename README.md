@@ -28,12 +28,18 @@ A sleek, all-in-one calculator web app designed for everyday and scientific calc
 - **Live auto-syncing exchange rates** based on real-time market fluctuations
 - Default base rate: 1 USD = 92.66 INR
 - Offline fallback with local rate persistence and custom override option
+- Cached live exchange rates with a one-hour automatic refresh interval and a 30-second manual refresh cooldown
 - Instant two-way conversion
 
 ### 🏡 Land Area Converter
 - Marla, Kanal, Acre, Sq ft, Sq yd, Sq m, Hectare
 - South Asian land units with accurate conversion factors
 - Reference: 1 Acre = 8 Kanal, 1 Kanal = 20 Marla = 5,445 sq ft
+
+### 📦 Container / Volume Calculator
+- Calculate capacity from Length × Breadth × Height
+- Supports metres, centimetres, feet, and inches
+- Output in litres
 
 ### 🛒 Shop Price Calculator
 - **Price for a weight** — Enter price/kg and weight in grams → get total cost
@@ -42,11 +48,14 @@ A sleek, all-in-one calculator web app designed for everyday and scientific calc
 
 ### ⚡ Electricity Bill Calculator
 - Calculates billed units from meter readings or accepts units directly
-- Editable default energy rate: **₹2.35 per unit**
-- Editable default electricity duty rate: **15% of energy charges**
+- Automatically calculates **1-, 2-, or 3-slab** bills based on which editable rates are filled; default rates are **₹2.35**, **₹4.10**, and **₹4.50** per unit with editable cutoffs at **200** and **400** units
+- Editable electricity duty rate: **15% of billed units**
 - Editable fixed charges default to **₹13.00**; adjustments default to **₹0.00**
-- At 0 billed units, shows ₹2.35 for energy charges and 15% duty while keeping the total at ₹13.00 (plus any adjustment)
-- For nonzero units, calculates energy charges, duty, and the live payable total; **AC** restores the defaults
+- At 0 billed units, energy charges and duty are **₹0.00**, with a **₹13.00** total; **AC** restores the defaults
+
+### 🕒 Calculation & Converter History
+- Saves completed calculator operations and conversions locally, with a **2-second typing debounce** and a maximum of **50 recent entries**
+- Open the slide-down history drawer to insert a value or expression at the current cursor, or clear the saved list
 
 ---
 
